@@ -1,0 +1,62 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Assemble APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # A signed release is built when the same secrets as codemagic.yaml are set,
+      # otherwise a debug APK (reinstall needed over an installed release build).
+      - name: Build APK
+        env:
+          REMINDER_KEYSTORE_BASE64: ${{ secrets.REMINDER_KEYSTORE_BASE64 }}
+          REMINDER_STORE_PASSWORD: ${{ secrets.REMINDER_STORE_PASSWORD }}
+          REMINDER_KEY_ALIAS: ${{ secrets.REMINDER_KEY_ALIAS }}
+          REMINDER_KEY_PASSWORD: ${{ secrets.REMINDER_KEY_PASSWORD }}
+          REMINDER_VERSION_CODE: ${{ secrets.REMINDER_VERSION_CODE }}
+          REMINDER_VERSION_NAME: ${{ secrets.REMINDER_VERSION_NAME }}
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          mkdir -p "$RUNNER_TEMP/apk"
+          if [ -n "${REMINDER_KEYSTORE_BASE64:-}" ] && [ -n "${REMINDER_STORE_PASSWORD:-}" ] \
+             && [ -n "${REMINDER_KEY_ALIAS:-}" ] && [ -n "${REMINDER_KEY_PASSWORD:-}" ]; then
+            echo "Signing secrets found: building a signed release APK."
+            echo "$REMINDER_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/reminder-release.jks"
+            export REMINDER_KEYSTORE_PATH="$RUNNER_TEMP/reminder-release.jks"
+            ./gradlew --no-daemon --stacktrace clean assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk \
+               "$RUNNER_TEMP/apk/Reminder-${REMINDER_VERSION_NAME:-3.0.1}-release.apk"
+          else
+            echo "No signing secrets: building a debug APK (install over a release needs an uninstall)."
+            ./gradlew --no-daemon --stacktrace clean assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk \
+               "$RUNNER_TEMP/apk/Reminder-${REMINDER_VERSION_NAME:-3.0.1}-debug.apk"
+          fi
+          ls -l "$RUNNER_TEMP/apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reminder-apk
+          path: ${{ runner.temp }}/apk/*.apk
+          if-no-files-found: error
