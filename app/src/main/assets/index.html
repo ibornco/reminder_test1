@@ -653,6 +653,51 @@ body.light .btn.ghost,body.light .btn[onclick*="closeModal()"]{background:linear
 body.light .seg-btn{background:#eef5ef;color:#203526;border-color:#c6d8cb}
 body.light .seg-btn.active{background:linear-gradient(180deg,#ffffff,#cfe7d4);color:#14532d;border-color:#bcd2c2}
 .lot-note{font-size:9px;color:var(--muted);margin-top:6px;line-height:1.7}
+
+/* ---------- انتخابگر چیپی برند و نوع کالا ---------- */
+.chip-field{display:grid;gap:9px;margin:13px 0}
+.chip-field>label{font-size:11px;color:#b9c8bc;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.chip-field>label small{font-size:9px;color:var(--muted);font-weight:normal;text-align:left;line-height:1.6}
+.chip-scroll{display:flex;flex-wrap:wrap;gap:7px;max-height:142px;overflow-y:auto;padding:2px;scrollbar-width:none;overscroll-behavior:contain}
+.chip-scroll::-webkit-scrollbar{display:none}
+.chip{position:relative;display:inline-flex;align-items:center;gap:6px;border:1px solid #3d5548;border-radius:999px;padding:8px 13px;font-size:11px;color:#cfdcd4;white-space:nowrap;
+ background:linear-gradient(180deg,#ffffff14 0,#ffffff00 55%),linear-gradient(160deg,#25352e,#16211c);
+ box-shadow:inset 0 1px 0 #ffffff1f,0 6px 14px -12px #000;
+ transition:transform .15s ease,box-shadow .2s ease,border-color .2s ease,color .2s ease}
+.chip:active{transform:scale(.95)}
+.chip .dot-mark{width:6px;height:6px;border-radius:50%;background:#5d7a63;flex:0 0 auto;transition:background .2s ease}
+.chip.on{border-color:#a8e98f;color:#0f2616;font-weight:bold;animation:chipPop .22s ease;
+ background:linear-gradient(180deg,#f2ffe6,#b4ee9a 52%,#86d670);
+ box-shadow:inset 0 1px 0 #ffffffdd,0 8px 18px -12px #7fd06a,0 0 24px -12px #a8e98f}
+.chip.on .dot-mark{background:#14502c;box-shadow:0 0 6px #14502c66}
+@keyframes chipPop{from{transform:scale(.88)}to{transform:scale(1)}}
+.chip.add{border-style:dashed;border-color:#5f8570;color:#c9f2b3;background:transparent;box-shadow:none}
+.chip.add .ico-svg{width:13px;height:13px;stroke-width:2.2}
+.chip-input{display:flex;align-items:center;gap:6px;animation:pageIn .2s ease}
+.chip-input input{flex:1;min-width:0;border:1px solid #47644f;border-radius:12px;padding:10px 12px;background:#0d1714;color:#edf3ed;font:12px Tahoma,Arial;outline:none;box-shadow:inset 0 2px 8px #000000a6}
+.chip-input input:focus{border-color:#a8e88f;box-shadow:inset 0 2px 8px #0009,0 0 0 3px #a8e88f26}
+.chip-input button{border:1px solid #9dc99a;border-radius:12px;padding:10px 13px;font-size:11px;font-weight:bold;color:#0f2616;
+ background:linear-gradient(180deg,#efffe4,#a8e98f 55%,#7fd06a);
+ box-shadow:inset 0 1px 0 #ffffffcc,0 8px 16px -12px #7fd06a}
+.chip-input .chip-cancel{border-color:#4a5f52;color:#cfdcd4;background:#1a2620;box-shadow:none;padding:10px 11px;font-size:14px;line-height:1}
+/* فیلترهای چیپی بانک محصولات */
+.filter-row{display:grid;gap:6px;margin:11px 0}
+.filter-label{font-size:10px;color:var(--muted);padding-inline-start:3px}
+.chip-bar{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 5px;scrollbar-width:none;overscroll-behavior-x:contain}
+.chip-bar::-webkit-scrollbar{display:none}
+.chip-bar .chip{flex:0 0 auto}
+body.light .chip{background:linear-gradient(180deg,#ffffffd9,#eef6ef);border-color:#c9dccd;color:#2c4a34;box-shadow:inset 0 1px 0 #fff,0 6px 12px -12px #23402b66}
+body.light .chip.on{background:linear-gradient(180deg,#ffffff,#b6e8a2 60%,#7fd06a);border-color:#8ed57e;color:#0d2b15;box-shadow:inset 0 1px 0 #fff,0 8px 16px -12px #2f7a45}
+body.light .chip.add{border-color:#9ec3a7;color:#1e6a36;background:#f2faf3}
+body.light .chip-input input{background:#fff;color:#14261a;border-color:#c6d8cb;box-shadow:inset 0 2px 6px #24412c14}
+body.light .chip-input .chip-cancel{background:#eef5ef;color:#2c4a34;border-color:#c9dccd}
+body.light .chip-field>label{color:#446050}
+/* برچسب‌های کوچک برند/نوع در کارت محصول */
+.mini-tags{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 2px}
+.mini-tag{font-size:9px;padding:3px 8px;border-radius:8px;background:#2a3f31;color:#c9f2b3;border:1px solid #456b4d;line-height:1.5}
+.mini-tag.info{background:#2a3a4a;color:#bcd9f5;border-color:#4a6580}
+body.light .mini-tag{background:#e2f3e3;color:#1e6a36;border-color:#a9cfaf}
+body.light .mini-tag.info{background:#e3eefa;color:#2a5f8f;border-color:#b5cfe6}
 </style>
 </head>
 <body>
@@ -694,6 +739,7 @@ body.light .seg-btn.active{background:linear-gradient(180deg,#ffffff,#cfe7d4);co
   <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" /> <path d="M15 18H9" /> <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" /> <circle cx="17" cy="18" r="2" /> <circle cx="7" cy="18" r="2" /></symbol>
 </svg>
 <div class="app">
 
@@ -703,7 +749,7 @@ body.light .seg-btn.active{background:linear-gradient(180deg,#ffffff,#cfe7d4);co
   <div class="sub">مدیریت هوشمند کارهای روزانه</div>
  </div>
  <div class="header-avatar"><svg class="ico-svg"><use href="#i-sparkles"/></svg></div>
- <div class="net-badge" id="netNotifBadge" onclick="storeShowNotificationsModal(await storeFetchNotifications())" style="display:none">۰</div>
+ <div class="net-badge" id="notifBadge" onclick="storeOpenNotifications()">۰</div>
 </header>
 
 <!-- دکمه بک شناور گوشه -->
@@ -862,8 +908,8 @@ body.light .seg-btn.active{background:linear-gradient(180deg,#ffffff,#cfe7d4);co
  <button class="back" onclick="go('store')"><svg class="ico-svg inline-ico"><use href="#i-arrow-right"/></svg>بازگشت به فروشگاه</button>
  <h2>بانک محصولات</h2><div class="desc">ثبت و مدیریت محصولات پایه فروشگاه</div>
  <div class="field"><label>جست‌وجوی محصول</label><input id="productSearch" placeholder="نام یا کد محصول..." oninput="renderAll()"></div>
- <div class="field"><label>فیلتر برند</label><input id="productBrandFilter" placeholder="تمام برندها" oninput="renderAll()"></div>
- <div class="field"><label>فیلتر نوع کالا</label><input id="productTypeFilter" placeholder="تمام انواع" oninput="renderAll()"></div>
+ <div class="filter-row"><div class="filter-label">فیلتر برند</div><div class="chip-bar" id="productBrandFilter"></div></div>
+ <div class="filter-row"><div class="filter-label">فیلتر نوع کالا</div><div class="chip-bar" id="productTypeFilter"></div></div>
  <div class="btn-row"><button class="btn" onclick="openProductForm()"><svg class="ico-svg inline-ico"><use href="#i-plus"/></svg>افزودن محصول</button></div>
  <div id="productsList" class="data-list"></div>
 </section>
@@ -989,7 +1035,7 @@ body.light .seg-btn.active{background:linear-gradient(180deg,#ffffff,#cfe7d4);co
 const DB_KEY='reminder_webview_data_v1';
 const todayISO=()=>new Date().toISOString().slice(0,10);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const blankDB=()=>({products:[],lots:[],ledger:[],prices:[],transfers:[],reminders:[],tasks:[],goals:[],history:[],profile:{name:'مدیریت فروشگاه',workplace:'',phone:''},settings:{theme:'dark'}});
+const blankDB=()=>({products:[],lots:[],ledger:[],prices:[],transfers:[],reminders:[],tasks:[],goals:[],history:[],brands:[],productTypes:[],profile:{name:'مدیریت فروشگاه',workplace:'',phone:''},settings:{theme:'dark'}});
 let db=loadDB();
 function loadDB(){try{return {...blankDB(),...JSON.parse(localStorage.getItem(DB_KEY)||'{}')}}catch(e){return blankDB()}}
 function saveDB(){localStorage.setItem(DB_KEY,JSON.stringify(db));renderAll();syncNotifications()}
@@ -1006,9 +1052,22 @@ function openModal(title,html){document.getElementById('modalTitle').textContent
 function closeModal(){document.getElementById('modalBackdrop').classList.remove('show')}
 function field(label,name,value='',type='text',extra=''){return `<div class="field"><label>${label}</label><input name="${name}" type="${type}" value="${esc(value)}" ${extra}></div>`}
 function formData(){const o={};document.querySelectorAll('#modalBody [name]').forEach(x=>o[x.name]=x.value.trim());return o}
+/* ---------- برند و نوع کالا: فهرست قابل انتخاب + ثبت مورد جدید ---------- */
+function brandList(){const set=new Set();(db.brands||[]).forEach(v=>{const s=String(v||'').trim();if(s)set.add(s)});(db.products||[]).forEach(p=>{const s=String(p.brand||'').trim();if(s)set.add(s)});return Array.from(set).sort((a,b)=>a.localeCompare(b,'fa'))}
+function typeList(){const set=new Set();(db.productTypes||[]).forEach(v=>{const s=String(v||'').trim();if(s)set.add(s)});(db.products||[]).forEach(p=>{const s=String(p.product_type||'').trim();if(s)set.add(s)});return Array.from(set).sort((a,b)=>a.localeCompare(b,'fa'))}
+function lookupList(kind){return kind==='brands'?brandList():typeList()}
+function lookupLabel(kind){return kind==='brands'?'برند':'نوع کالا'}
+function lookupAddLabel(kind){return kind==='brands'?'برند جدید':'نوع کالای جدید'}
+/* چیپ‌های انتخاب: یک ضربه انتخاب می‌کند، ضربه‌ی دوباره انتخاب را برمی‌دارد. */
+function chipTiles(kind,current){const list=lookupList(kind);return list.map(v=>`<button type="button" class="chip${v===current?' on':''}" data-chip="${esc(v)}"><i class="dot-mark"></i>${esc(v)}</button>`).join('')+`<button type="button" class="chip add" data-chip-add="1"><svg class="ico-svg"><use href="#i-plus"/></svg>${lookupAddLabel(kind)}</button>`}
+function lookupField(label,name,value,kind){const n=lookupList(kind).length;const hint=n?fa(n)+' مورد · ضربه‌ی دوباره = حذف انتخاب':'هنوز موردی ثبت نشده';return `<div class="chip-field" data-kind="${kind}"><label>${label}<small>${hint}</small></label><div class="chip-scroll">${chipTiles(kind,value)}</div><input type="hidden" name="${name}" value="${esc(value)}"></div>`}
+function refillChipField(field){const kind=field.dataset.kind;const hidden=field.querySelector('input[type=hidden]');const scroll=field.querySelector('.chip-scroll');if(!hidden||!scroll)return;scroll.innerHTML=chipTiles(kind,hidden.value)}
+function openChipInput(btn){const field=btn.closest('.chip-field');if(!field)return;const open=field.querySelector('.chip-input');if(open){open.querySelector('input').focus();return}const kind=field.dataset.kind;const wrap=document.createElement('div');wrap.className='chip-input';wrap.innerHTML=`<input type="text" placeholder="نام ${lookupAddLabel(kind)}" enterkeyhint="done"><button type="button" data-chip-save="1">افزودن</button><button type="button" class="chip-cancel" data-chip-cancel="1">×</button>`;field.appendChild(wrap);const input=wrap.querySelector('input');const close=()=>wrap.remove();const commit=()=>{const v=input.value.trim();if(!v){close();return}if(!lookupList(kind).includes(v)){db[kind]=(db[kind]||[]).concat(v);saveDB()}const hidden=field.querySelector('input[type=hidden]');if(hidden)hidden.value=v;refillChipField(field);close()};wrap.querySelector('[data-chip-save]').addEventListener('click',commit);wrap.querySelector('[data-chip-cancel]').addEventListener('click',close);input.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();commit()}else if(ev.key==='Escape'){close()}});input.focus()}
+/* نوار چیپ فیلترهای بانک محصولات */
+function renderChipFilter(id,list,allLabel){const el=document.getElementById(id);if(!el)return;const cur=el.dataset.value||'';const chips=`<button type="button" class="chip${cur?'':' on'}" data-filter-chip="">${allLabel}</button>`+list.map(v=>`<button type="button" class="chip${v===cur?' on':''}" data-filter-chip="${esc(v)}">${esc(v)}</button>`).join('');if(el.dataset.chips===chips)return;el.dataset.chips=chips;el.innerHTML=chips}
 function empty(msg){return `<div class="empty-state">${msg}</div>`}
 function productOptions(id){return db.products.length?db.products.map(p=>`<option value="${p.id}" ${p.id===id?'selected':''}>${esc(p.name)}${p.brand?' | '+esc(p.brand):''}${p.product_type?' | '+esc(p.product_type):''}${p.code?' · '+esc(p.code):''}</option>`).join(''):'<option value="">ابتدا محصول ثبت کنید</option>'}
-function openProductForm(id){const p=db.products.find(x=>x.id===id)||{};openModal(id?'ویرایش محصول':'افزودن محصول',`${field('نام محصول','name',p.name||'')}${field('برند','brand',p.brand||'')}${field('نوع کالا','product_type',p.product_type||'')}${field('کد کالا / متریال','code',p.code||'')}${field('توضیحات','note',p.note||'')}<div class="btn-row"><button class="btn" onclick="saveProduct('${id||''}')">ذخیره محصول</button></div>`)}
+function openProductForm(id){const p=db.products.find(x=>x.id===id)||{};openModal(id?'ویرایش محصول':'افزودن محصول',`${field('نام محصول','name',p.name||'')}${lookupField('برند','brand',p.brand||'','brands')}${lookupField('نوع کالا','product_type',p.product_type||'','productTypes')}${field('کد کالا / متریال','code',p.code||'')}${field('توضیحات','note',p.note||'')}<div class="btn-row"><button class="btn" onclick="saveProduct('${id||''}')">ذخیره محصول</button></div>`)}
 function saveProduct(id){const f=formData();if(!f.name){alert('نام محصول را وارد کنید.');return}if(db.products.some(p=>p.code&&p.code===f.code&&p.id!==id)){alert('این کد کالا قبلاً ثبت شده است.');return}if(id){Object.assign(db.products.find(p=>p.id===id),f);log('ویرایش محصول',f.name)}else{db.products.push({id:uid(),...f,created:Date.now()});log('ثبت محصول',f.name)}closeModal();saveDB()}
 function removeItem(type,id){if(type==='products'&&(db.lots.some(x=>x.productId===id)||db.ledger.some(x=>x.productId===id)||db.prices.some(x=>x.productId===id))){alert('این محصول سابقه انقضا، فیره/اضافه یا مغایرت دارد. برای حفظ سوابق، ابتدا سوابق وابسته را مدیریت کنید.');return}if(!confirm('از حذف این مورد مطمئن هستید؟'))return;const item=db[type].find(x=>x.id===id);db[type]=db[type].filter(x=>x.id!==id);if(item)log('حذف اطلاعات',item.name||item.action||item.productName||'رکورد');saveDB()}
 function renumberLotDates(){document.querySelectorAll('#lotDatesContainer .lotDate').forEach((inp,i)=>{const label=inp.closest('.field')?.querySelector('label');if(label)label.textContent='تاریخ انقضا '+fa(i+1)+' (شمسی) · مهم'})}
@@ -1017,13 +1076,14 @@ function addLotDateRow(){const c=document.getElementById('lotDatesContainer');co
 function saveLot(){const product=db.products.find(p=>p.id===document.getElementById('lotProduct').value);const qty=Number(document.getElementById('lotQty').value);if(!product){alert('ابتدا یک محصول انتخاب یا ثبت کنید.');return}if(!Number.isInteger(qty)||qty<1){alert('تعداد باید عدد صحیح و بیشتر از صفر باشد.');return}const dates=Array.from(document.querySelectorAll('.lotDate')).map(i=>normalizeDateInput(i.value)).filter(Boolean);if(!dates.length){alert('حداقل یک تاریخ انقضا وارد کنید.');return}dates.forEach(date=>{db.lots.push({id:uid(),productId:product.id,productName:product.name,date:toFaDigits(date),qty})});log('ثبت سری انقضا',product.name+' · '+dates.length+' تاریخ');document.querySelectorAll('.lotDate').forEach(i=>i.value='');document.getElementById('lotQty').value='';saveDB();renderAll()}
 function saveLedger(){const product=db.products.find(p=>p.id===document.getElementById('ledgerProduct').value),type=document.getElementById('ledgerType').value,qty=Number(document.getElementById('ledgerQty').value),note=document.getElementById('ledgerNote').value.trim();if(!product||!Number.isInteger(qty)||qty<1){alert('محصول و تعداد معتبر وارد کنید.');return}db.ledger.push({id:uid(),productId:product.id,productName:product.name,type,qty,note,date:new Date().toLocaleString('fa-IR')});log(type==='plus'?'ثبت اضافه':'ثبت فیره',product.name+' · '+qty);document.getElementById('ledgerQty').value='';document.getElementById('ledgerNote').value='';saveDB()}
 function savePrice(){const p=db.products.find(x=>x.id===document.getElementById('priceProduct').value),s=Number(document.getElementById('shelfPrice').value),c=Number(document.getElementById('cashPrice').value),note=document.getElementById('priceNote').value.trim();if(!p||!Number.isFinite(s)||!Number.isFinite(c)||s<0||c<0||s===c){alert('محصول و دو قیمت متفاوت و معتبر وارد کنید.');return}db.prices.unshift({id:uid(),productId:p.id,productName:p.name,shelf:s,cash:c,diff:c-s,note,status:'باز',date:new Date().toLocaleString('fa-IR')});log('ثبت مغایرت قیمت',p.name+' · اختلاف '+(c-s));saveDB()}
-function renderProducts(){const q=(document.getElementById('productSearch')?.value||'').toLowerCase();const brandQ=(document.getElementById('productBrandFilter')?.value||'').toLowerCase();const typeQ=(document.getElementById('productTypeFilter')?.value||'').toLowerCase();const el=document.getElementById('productsList');if(!el)return;const items=db.products.filter(p=>(p.name+' '+p.code+' '+p.brand+' '+p.product_type).toLowerCase().includes(q)&&(!brandQ||(p.brand||'').toLowerCase().includes(brandQ))&&(!typeQ||(p.product_type||'').toLowerCase().includes(typeQ)));el.innerHTML=items.length?items.map(p=>`<div class="data-card"><div class="main"><b>${esc(p.name)}</b><small>کد: ${esc(p.code||'—')} · برند: ${esc(p.brand||'بدون')} · نوع: ${esc(p.product_type||'بدون')} · ${esc(p.note||'بدون توضیحات')}</small></div><div class="actions"><button class="icon-btn" onclick="openProductForm('${p.id}')">ویرایش</button><button class="icon-btn danger" onclick="removeItem('products','${p.id}')">حذف</button></div></div>`).join(''):empty('محصولی ثبت نشده است. از دکمه افزودن محصول استفاده کنید.')}
+function renderProducts(){const q=(document.getElementById('productSearch')?.value||'').toLowerCase();renderChipFilter('productBrandFilter',brandList(),'همه برندها');renderChipFilter('productTypeFilter',typeList(),'همه انواع');const brandQ=(document.getElementById('productBrandFilter')?.dataset.value||'').toLowerCase();const typeQ=(document.getElementById('productTypeFilter')?.dataset.value||'').toLowerCase();const el=document.getElementById('productsList');if(!el)return;const items=db.products.filter(p=>(p.name+' '+p.code+' '+p.brand+' '+p.product_type).toLowerCase().includes(q)&&(!brandQ||(p.brand||'').toLowerCase().includes(brandQ))&&(!typeQ||(p.product_type||'').toLowerCase().includes(typeQ)));el.innerHTML=items.length?items.map(p=>`<div class="data-card"><div class="main"><b>${esc(p.name)}</b>${(p.brand||p.product_type)?`<div class="mini-tags">${p.brand?`<span class="mini-tag">${esc(p.brand)}</span>`:''}${p.product_type?`<span class="mini-tag info">${esc(p.product_type)}</span>`:''}</div>`:''}<small>کد: ${esc(p.code||'—')}${p.note?' · '+esc(p.note):''}</small></div><div class="actions"><button class="icon-btn" onclick="openProductForm('${p.id}')">ویرایش</button><button class="icon-btn danger" onclick="removeItem('products','${p.id}')">حذف</button></div></div>`).join(''):empty('محصولی ثبت نشده است. از دکمه افزودن محصول استفاده کنید.')}
 function renderLots(){const el=document.getElementById('lotsList');if(!el)return;el.innerHTML=db.lots.length?db.lots.slice().reverse().map(l=>`<div class="data-card"><div class="main"><b>${esc(l.productName)}</b><small>انقضا: ${esc(faDateLabel(l.date))} · تعداد: ${fa(l.qty)}</small></div><button class="icon-btn danger" onclick="removeItem('lots','${l.id}')">حذف</button></div>`).join(''):empty('هنوز سری انقضایی ثبت نشده است.');const sel=document.getElementById('lotProduct');if(sel)sel.innerHTML=productOptions(sel.value)}
 function renderLedger(){const el=document.getElementById('ledgerList');if(!el)return;const sums={};db.products.forEach(p=>sums[p.id]={p,plus:0,minus:0});db.ledger.forEach(x=>{if(sums[x.productId])sums[x.productId][x.type]+=x.qty});const rows=Object.values(sums);el.innerHTML=rows.length?rows.map(x=>`<div class="data-card"><div class="main"><b>${esc(x.p.name)}</b><small>اضافه: ${fa(x.plus)} · فیره: ${fa(x.minus)}</small></div><strong style="color:${x.plus-x.minus>=0?'var(--mint)':'var(--red)'}">${fa(x.plus-x.minus)}</strong></div>`).join(''):empty('برای نمایش دفتر، ابتدا محصول ثبت کنید.');const sel=document.getElementById('ledgerProduct');if(sel)sel.innerHTML=productOptions(sel.value)}
-function renderPrices(){const el=document.getElementById('priceList');if(!el)return;const isMgr=true;el.innerHTML=db.prices.length?db.prices.map(x=>{const st=x.status||'pending';const stLabel={pending:'در حال بررسی',approved:'تایید شده',rejected:'رد شده',open:'باز',closed:'بسته'}[st]||st;const stClass={pending:'warn',approved:'ok',rejected:'danger',open:'info',closed:'info'}[st]||'info';const reviewedBy=x.reviewed_by?' · بازرسی: '+esc(x.reviewed_by_name||'مدیر') : '';const actions=isMgr&&st==='pending'?`<button class="icon-btn" onclick="priceApprove('${x.id}')"><svg class="ico-svg inline-ico"><use href="#i-circle-check"/></svg>تایید</button><button class="icon-btn danger" onclick="priceReject('${x.id}')"><svg class="ico-svg inline-ico"><use href="#i-triangle-alert"/></svg>رد</button>`:`<button class="icon-btn" onclick="closePrice('${x.id}')">${x.status==='باز'?'بستن':'باز کردن'}</button><button class="icon-btn danger" onclick="removeItem('prices','${x.id}')">حذف</button>`;return `<div class="data-card"><div class="main"><b>${esc(x.productName)}</b><small>قفسه: ${fa(x.shelf)} · صندوق: ${fa(x.cash)} · اختلاف: <b style="color:var(--orange)">${fa(x.diff)}</b><br>${esc(x.date)} ${x.note?'· '+esc(x.note):''}${reviewedBy}</small></div><span class="tag tag-${stClass}">${stLabel}</span></div><div class="actions">${actions}</div></div>`}).join(''):empty('گزارش مغایرتی ثبت نشده است.');const sel=document.getElementById('priceProduct');if(sel)sel.innerHTML=productOptions(sel.value)}
+function priceStatusKey(raw){const map={'در حال بررسی':'pending','تایید شده':'approved','رد شده':'rejected','باز':'open','بسته':'closed'};const v=String(raw||'open');return ['pending','approved','rejected','open','closed'].includes(v)?v:(map[v]||'open')}
+function renderPrices(){const el=document.getElementById('priceList');if(!el)return;const isMgr=true;el.innerHTML=db.prices.length?db.prices.map(x=>{const st=priceStatusKey(x.status);const stLabel={pending:'در حال بررسی',approved:'تایید شده',rejected:'رد شده',open:'باز',closed:'بسته'}[st]||st;const stClass={pending:'warn',approved:'ok',rejected:'danger',open:'info',closed:'info'}[st]||'info';const reviewedBy=x.reviewed_by?' · بازرسی: '+esc(x.reviewed_by_name||'مدیر') : '';const actions=isMgr&&st==='pending'&&x.serverId?`<button class="icon-btn" onclick="priceApprove('${x.serverId}')"><svg class="ico-svg inline-ico"><use href="#i-circle-check"/></svg>تایید</button><button class="icon-btn danger" onclick="priceReject('${x.serverId}')"><svg class="ico-svg inline-ico"><use href="#i-triangle-alert"/></svg>رد</button>`:`<button class="icon-btn" onclick="closePrice('${x.id}')">${st==='open'?'بستن':'باز کردن'}</button><button class="icon-btn danger" onclick="removeItem('prices','${x.id}')">حذف</button>`;return `<div class="data-card"><div class="main"><b>${esc(x.productName)}</b><small>قفسه: ${fa(x.shelf)} · صندوق: ${fa(x.cash)} · اختلاف: <b style="color:var(--orange)">${fa(x.diff)}</b><br>${esc(x.date)} ${x.note?'· '+esc(x.note):''}${reviewedBy}</small></div><div class="actions">${actions}</div><span class="tag tag-${stClass}">${stLabel}</span></div>`}).join(''):empty('گزارش مغایرتی ثبت نشده است.');const sel=document.getElementById('priceProduct');if(sel)sel.innerHTML=productOptions(sel.value)}
 function closePrice(id){const x=db.prices.find(x=>x.id===id);if(x){x.status=x.status==='باز'?'بسته':'باز';log('تغییر وضعیت مغایرت',x.productName);saveDB()}}
 function expStatus(dateStr){const d=new Date(enDigits(dateStr).replace(/[./]/g,'-'));const now=new Date();now.setHours(0,0,0,0);const diff=Math.round((d-now)/(1000*60*60*24));return diff<0?'expired':diff<=1?'critical':diff<=7?'warn':'ok'}
-function expStatusLabel(s){return{expired:{cls:'tag tag-danger',txt:'منقضی شده'},critical:{cls:'tag tag-warn',txt:'anske ۱ روز'},warn:{cls:'tag tag-info',txt:'هشدار ۷ روزه'},ok:{cls:'tag tag-ok',txt:'صحت دارد'}}[s]||{cls:'tag tag-ok',txt:'صحت دارد'}}
+function expStatusLabel(s){return{expired:{cls:'tag tag-danger',txt:'منقضی شده'},critical:{cls:'tag tag-warn',txt:'تا ۱ روز مانده'},warn:{cls:'tag tag-info',txt:'هشدار ۷ روزه'},ok:{cls:'tag tag-ok',txt:'صحت دارد'}}[s]||{cls:'tag tag-ok',txt:'صحت دارد'}}
 
 const calendarState={jy:0,jm:0,selected:''};
 function calendarEnsure(){if(!calendarState.jy){const t=todayJalali();calendarState.jy=t.jy;calendarState.jm=t.jm;}}
@@ -1087,6 +1147,15 @@ function saveTransfer(){const productId=document.getElementById('trProduct').val
 function deleteTransfer(id){if(!confirm('حذف این ترانسفر؟'))return;db.transfers=db.transfers||[];db.transfers=db.transfers.filter(t=>t.id!==id);saveDB();loadTransfers()}
 function renderAll(){renderProducts();renderLots();renderLedger();renderPrices();renderCalendar();renderStoreAlert();loadTransfers();renderHistory();renderPersonal();renderHome();renderProfile();renderNotifyState();const light=db.settings.theme==='light';document.body.classList.toggle('light',light);const t=document.getElementById('themeValue');if(t)t.textContent=light?'روشن ‹':'تاریک ‹'}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-action]');if(a){const act=a.dataset.action;if(['reminders','tasks','goals','personal-calendar'].includes(act))openPersonal(act);else profileAction(act);return}const setting=e.target.closest('[data-setting]');if(setting)settingAction(setting.dataset.setting)});
+/* چیپ‌های برند/نوع در فرم محصول و چیپ‌های فیلتر */
+document.addEventListener('click',e=>{
+ const chip=e.target.closest('[data-chip]');
+ if(chip){const field=chip.closest('.chip-field');const hidden=field&&field.querySelector('input[type=hidden]');if(hidden){hidden.value=hidden.value===chip.dataset.chip?'':chip.dataset.chip;refillChipField(field)}return}
+ const addChip=e.target.closest('[data-chip-add]');
+ if(addChip){openChipInput(addChip);return}
+ const fchip=e.target.closest('[data-filter-chip]');
+ if(fchip){fchip.parentElement.dataset.value=fchip.dataset.filterChip||'';renderProducts()}
+});
 function profileAction(act){if(act==='profile-info'){openModal('اطلاعات شخصی',`${field('نام','name',db.profile.name)}${field('شماره تماس','phone',db.profile.phone)}<div class="btn-row"><button class="btn" onclick="const f=formData();db.profile.name=f.name;db.profile.phone=f.phone;log('ویرایش پروفایل',f.name);closeModal();saveDB()">ذخیره</button></div>`)}else if(act==='work'){openModal('اطلاعات محل کار',`${field('نام مجموعه','workplace',db.profile.workplace)}<div class="btn-row"><button class="btn" onclick="db.profile.workplace=formData().workplace;log('ویرایش محل کار',db.profile.workplace);closeModal();saveDB()">ذخیره</button></div>`)}else if(act==='activity'){go('history')}else if(act==='security'){openModal('امنیت و حریم خصوصی',`<p class="desc">یادآورها، کارها و اهداف فقط در حافظه محلی همین دستگاه ذخیره می‌شوند؛ اطلاعات فروشگاه با سرور همگام می‌شود. برای جلوگیری از دسترسی دیگران، قفل صفحه گوشی را فعال نگه دارید.</p><button class="btn" onclick="exportBackup()">خروجی پشتیبان اطلاعات</button>`)}}
 function settingAction(s){if(s==='theme'){db.settings.theme=db.settings.theme==='light'?'dark':'light';log('تغییر ظاهر برنامه',db.settings.theme==='light'?'روشن':'تاریک');saveDB()}else if(s==='update'){if(window.AndroidUpdater&&AndroidUpdater.checkForUpdate){openModal('به‌روزرسانی برنامه','<p class="desc">در حال آماده‌سازی بررسی نسخه…</p>');AndroidUpdater.checkForUpdate()}else{openModal('به‌روزرسانی برنامه','<p class="desc">بررسی و نصب خودکار نسخه جدید فقط داخل نسخه اندروید فعال است.</p>')}}else if(s==='about')openModal('درباره Reminder','<p class="desc">Reminder · نسخه '+appVersion()+'<br>نسخه آفلاین با ذخیره‌سازی محلی<br>آیکون‌ها: Lucide (ISC)</p>');else if(s==='language')openModal('زبان برنامه','<p class="desc">در این نسخه فقط زبان فارسی فعال است.</p>');else if(s==='calendar')openModal('نوع تقویم','<p class="desc">تاریخ‌های این نسخه با قالب شمسی ثبت می‌شوند.</p>');else if(s==='notifications'||s==='personal-notifications'||s==='expiry-notifications')notificationPanel();else if(s==='help')openModal('راهنما','<p class="desc">برای شروع، ابتدا محصولات را در بانک محصولات ثبت کنید؛ سپس سری‌های انقضا، فیره و اضافه و مغایرت قیمت را اضافه کنید. اطلاعات روی همین دستگاه ذخیره می‌شوند.</p>')}
 function appVersion(){try{return (window.AndroidUpdater&&AndroidUpdater.getVersionName)?AndroidUpdater.getVersionName():'3.0.1'}catch(e){return '3.0.1'}}
@@ -1226,6 +1295,10 @@ let storeToastTimer = null;
 function storeBase() {
   return (db.settings.storeApiBase || STORE_API_BASE).replace(/\/+$/, '');
 }
+function storeToken() {
+  const s = db.settings || {};
+  return String(s.storeToken || '').trim();
+}
 function storeUrl(path) {
   return /^https?:\/\//i.test(path) ? path : storeBase() + path;
 }
@@ -1265,7 +1338,7 @@ function storeHttp(method, path, body, idem) {
       }, 32000);
       storePending[id] = { resolve, reject, timer };
       try {
-        AndroidStore.request(id, method, url, body ? JSON.stringify(body) : null, '');
+        AndroidStore.request(id, method, url, body ? JSON.stringify(body) : null, storeToken());
       } catch (e) {
         clearTimeout(timer);
         delete storePending[id];
@@ -1276,6 +1349,8 @@ function storeHttp(method, path, body, idem) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 26000);
   const headers = { Accept: 'application/json' };
+  const token = storeToken();
+  if (token) headers.Authorization = 'Bearer ' + token;
   if (body) headers['Content-Type'] = 'application/json';
   if (idem) headers['X-Idempotency-Key'] = idem;
   return fetch(url, {
@@ -1345,15 +1420,38 @@ function isoAddDays(n) {
 }
 
 /* ---------- همگام‌سازی ---------- */
+/* رکوردهایی که فقط روی این دستگاه ساخته شده‌اند و هنوز به سرور نرفته‌اند. */
+function storeLocalOnly(list) {
+  return (list || []).filter(x => x && x.serverId == null && x.serverBatchId == null);
+}
+/* وقتی محصول محلی روی سرور ساخته شد، شناسه‌ی سرور را به آن و به ارجاع‌هایش می‌دهیم
+   تا بعد از همگام‌سازی، نسخه‌ی تکراری در برنامه ساخته نشود. */
+function storeAdoptProduct(product, serverId) {
+  if (!product || serverId == null) return product;
+  const oldId = product.id;
+  product.id = 's' + serverId;
+  product.serverId = serverId;
+  const rename = arr => (arr || []).forEach(x => { if (x && x.productId === oldId) x.productId = product.id; });
+  rename(db.lots);
+  rename(db.ledger);
+  rename(db.prices);
+  rename(db.transfers);
+  return product;
+}
 function storeMerge(data) {
+  const prevByServer = {};
+  (db.products || []).forEach(p => { if (p.serverId != null) prevByServer[String(p.serverId)] = p; });
   const products = [], lots = [], ledger = [], prices = [], transfers = [], seen = {};
   (data.products || []).forEach(r => {
     const pid = 's' + r.id;
     if (!seen[pid]) {
       seen[pid] = 1;
+      const old = prevByServer[String(r.id)] || {};
       products.push({
         id: pid, serverId: r.id, name: r.name, code: r.barcode || '',
-        note: r.category || '', created: Date.parse(r.created_at) || Date.now()
+        brand: old.brand || '', product_type: old.product_type || '',
+        note: r.category || old.note || '',
+        created: Date.parse(r.created_at) || old.created || Date.now()
       });
     }
     if (r.batch_id) {
@@ -1382,6 +1480,25 @@ function storeMerge(data) {
     branchNo: r.branch_no || '', date: isoToJalali(r.transfer_date),
     note: r.note || ''
   }));
+  /* رکوردهای محلی و سینک‌نشده حفظ می‌شوند. اگر نسخه‌ی سروری با همان کد/نام وجود
+     داشته باشد، نسخه‌ی محلی تکراری شمرده می‌شود و فقط فیلدهای اضافی‌اش منتقل می‌شود. */
+  const productKey = p => String(p.code || '').trim().toLowerCase() + '|' + String(p.name || '').trim().toLowerCase();
+  const serverByKey = {};
+  products.forEach(p => { serverByKey[productKey(p)] = p; });
+  const idRemap = {};
+  storeLocalOnly(db.products).forEach(p => {
+    const twin = serverByKey[productKey(p)];
+    if (!twin) { products.push(p); return; }
+    if (!twin.brand && p.brand) twin.brand = p.brand;
+    if (!twin.product_type && p.product_type) twin.product_type = p.product_type;
+    if (!twin.note && p.note) twin.note = p.note;
+    idRemap[p.id] = twin.id;
+  });
+  const remapItem = x => { if (x && idRemap[x.productId]) x.productId = idRemap[x.productId]; return x; };
+  storeLocalOnly(db.lots).forEach(l => lots.push(remapItem(l)));
+  storeLocalOnly(db.ledger).forEach(l => ledger.push(remapItem(l)));
+  storeLocalOnly(db.prices).forEach(x => prices.push(remapItem(x)));
+  storeLocalOnly(db.transfers).forEach(t => transfers.push(remapItem(t)));
   db.products = products;
   db.lots = lots;
   db.ledger = ledger;
@@ -1430,6 +1547,10 @@ async function storeMigrateLocal() {
       });
     }
     localStorage.setItem('store_migrated_v1', '1');
+    /* همه‌ی رکوردها روی سرور ساخته شدند؛ نسخه‌های محلی را پاک می‌کنیم تا در
+       همگام‌سازی بعدی به‌صورت تکراری نمایش داده نشوند. */
+    db.products = []; db.lots = []; db.ledger = []; db.prices = []; db.transfers = [];
+    saveDB();
     storeToast('اطلاعات محلی به سرور منتقل شد.');
     return true;
   } catch (e) {
@@ -1485,8 +1606,8 @@ async function storeFetchNotifications() {
     updateNetStatusUI();
     const badge = document.getElementById('notifBadge');
     if (badge) {
-      badge.textContent = storeNotifCount;
-      badge.style.display = storeNotifCount > 0 ? '' : 'none';
+      badge.textContent = fa(storeNotifCount);
+      badge.classList.toggle('show', storeNotifCount > 0);
     }
     return notifs;
   } catch (e) {
@@ -1496,6 +1617,9 @@ async function storeFetchNotifications() {
 async function storeMarkNotificationRead(nid) {
   try { await storeHttp('PATCH', `/notifications/${nid}/read`); } catch (e) {}
   await storeFetchNotifications();
+}
+async function storeOpenNotifications() {
+  storeShowNotificationsModal(await storeFetchNotifications());
 }
 function storeShowNotificationsModal(notifs) {
   const rows = (notifs || []).map(n => {
@@ -1541,17 +1665,19 @@ function storeAccountPanel() {
       '<div class="account-cell"><small>وضعیت</small><b>' + status + '</b></div>' +
       '<div class="account-cell"><small>آخرین همگام‌سازی</small><b>' + esc(last) + '</b></div>' +
       '<div class="account-cell"><small>آدرس سرور</small><b>' + esc(storeBase()) + '</b></div>' +
+      '<div class="account-cell"><small>توکن دسترسی</small><b>' + (storeToken() ? 'تنظیم شده' : 'تنظیم نشده') + '</b></div>' +
     '</div>' +
-    '<p class="panel-hint">اطلاعات شخصی (یادآورها، کارهای شخصی و اهداف) روی همین دستگاه می‌ماند و به سرور ارسال نمی‌شود. فقط اطلاعات فروشگاه همگام می‌شود.</p>' +
+    '<p class="panel-hint">اطلاعات شخصی (یادآورها، کارهای شخصی و اهداف) روی همین دستگاه می‌ماند و به سرور ارسال نمی‌شود. فقط اطلاعات فروشگاه همگام می‌شود؛ رکوردهایی که آفلاین ثبت شده‌اند پاک نمی‌شوند و بعد از وصل شدن سرور باقی می‌مانند.</p>' +
     '<div class="btn-row"><button class="btn" onclick="storeBootstrap()">همگام‌سازی الان</button></div>' +
-    '<div class="btn-row"><button class="btn secondary" onclick="storeServerForm()">آدرس سرور</button></div>'
+    '<div class="btn-row"><button class="btn secondary" onclick="storeServerForm()">سرور و توکن</button></div>'
   );
 }
 function storeServerForm() {
-  openModal('آدرس سرور',
+  openModal('سرور و توکن',
     field('آدرس API', 'server', db.settings.storeApiBase || STORE_API_BASE, 'text') +
-    '<p class="panel-hint">آدرس باید با https:// شروع شود و به همان API فروشگاه اشاره کند.</p>' +
-    '<div class="btn-row"><button class="btn" onclick="storeSaveServer()">ذخیره آدرس</button></div>'
+    field('توکن دسترسی', 'token', storeToken(), 'password') +
+    '<p class="panel-hint">آدرس باید با https:// شروع شود. توکن در هر درخواست به‌صورت <b>Authorization: Bearer</b> ارسال می‌شود و اعتبارسنجی آن باید در سرور انجام شود؛ اگر سرور توکن نمی‌خواهد این فیلد را خالی بگذارید.</p>' +
+    '<div class="btn-row"><button class="btn" onclick="storeSaveServer()">ذخیره</button></div>'
   );
 }
 function storeSaveServer() {
@@ -1560,9 +1686,10 @@ function storeSaveServer() {
   if (server && !/^https?:\/\//i.test(server)) server = 'https://' + server;
   if (!/^https:\/\//i.test(server) && !storeIsLocalServer(server)) { alert('آدرس باید با https:// شروع شود.'); return; }
   db.settings.storeApiBase = server;
+  db.settings.storeToken = (f.token || '').trim();
   saveDB();
   closeModal();
-  storeToast('آدرس سرور ذخیره شد.');
+  storeToast(db.settings.storeToken ? 'آدرس و توکن ذخیره شد.' : 'آدرس سرور ذخیره شد.');
   storeBootstrap({ silent: true });
 }
 
@@ -1580,8 +1707,10 @@ saveProduct = async function (id) {
       await storeApi('PATCH', '/products/' + p.serverId,
         { name: p.name, barcode: p.code || '', category: p.note || '' });
     } else {
-      await storeApi('POST', '/products',
+      const created = await storeApi('POST', '/products',
         { name: p.name, barcode: p.code || '', category: p.note || '' });
+      storeAdoptProduct(p, created && created.id);
+      saveDB();
     }
     await storeBootstrap({ silent: true });
     storeToast('محصول در سرور ذخیره شد.');
@@ -1608,11 +1737,16 @@ saveLot = async function () {
       const r = await storeApi('POST', '/products',
         { name: product.name, barcode: product.code || '', category: product.note || '' });
       pid = r.id;
+      storeAdoptProduct(product, pid);
+      saveDB();
     }
     for (const lot of added) {
       await storeApi('POST', '/products/' + pid + '/batches',
         { quantity: lot.qty, expiry_date: jalaliToISO(lot.date) });
     }
+    const sentLots = added.map(a => a.id);
+    db.lots = db.lots.filter(x => !sentLots.includes(x.id));
+    saveDB();
     await storeBootstrap({ silent: true });
     storeToast(added.length > 1 ? 'تاریخ‌های انقضا در سرور ثبت شدند.' : 'سری انقضا در سرور ثبت شد.');
   } catch (e) {
@@ -1639,6 +1773,8 @@ saveLedger = async function () {
       product_id: p.serverId, kind: m.type === 'plus' ? 'in' : 'out',
       quantity: m.qty, note: m.note || '', moved_on: jalaliToISO(todayJalaliString())
     });
+    db.ledger = db.ledger.filter(x => x.id !== m.id);
+    saveDB();
     await storeBootstrap({ silent: true });
     storeToast('عملیات انبار ثبت شد.');
   } catch (e) {
@@ -1664,6 +1800,8 @@ savePrice = async function () {
       product_id: p.serverId, shelf_price: x.shelf, cash_price: x.cash,
       note: x.note || '', checked_on: jalaliToISO(todayJalaliString())
     });
+    db.prices = db.prices.filter(y => y.id !== x.id);
+    saveDB();
     await storeBootstrap({ silent: true });
     storeToast('مغایرت قیمت ثبت شد.');
   } catch (e) {
@@ -1688,11 +1826,15 @@ saveTransfer = async function () {
       const r = await storeApi('POST', '/products',
         { name: p.name, barcode: p.code || '', category: p.note || '' });
       pid = r.id;
+      storeAdoptProduct(p, pid);
+      saveDB();
     }
     await storeApi('POST', '/transfers', {
       product_id: pid, kind: t.kind, quantity: t.qty,
       branch_no: t.branchNo || '', transfer_date: jalaliToISO(t.date)
     });
+    db.transfers = (db.transfers || []).filter(x => x.id !== t.id);
+    saveDB();
     await storeBootstrap({ silent: true });
     storeToast('ترانسفر در سرور ثبت شد.');
   } catch (e) {
@@ -1761,7 +1903,7 @@ closePrice = async function (id) {
   if (!x) return;
   if (!x.serverId) return _baseClosePrice(id);
   try {
-    await storeApi('PATCH', '/prices/' + x.serverId, { status: x.status === 'باز' ? 'closed' : 'open' });
+    await storeApi('PATCH', '/prices/' + x.serverId, { status: priceStatusKey(x.status) === 'open' ? 'closed' : 'open' });
     await storeBootstrap({ silent: true });
   } catch (e) { storeToast(storeErrorText(e), true); }
 };
