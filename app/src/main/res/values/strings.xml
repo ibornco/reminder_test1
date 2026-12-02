@@ -1,0 +1,4 @@
+<resources>
+    <!-- Colors belong to res/values/colors.xml; keeping one here duplicated color/launcher_bg and broke the build. -->
+    <string name="app_name">Reminder Premium</string>
+</resources>

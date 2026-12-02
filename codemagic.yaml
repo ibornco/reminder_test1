@@ -1,0 +1,48 @@
+workflows:
+  android-apk:
+    name: Reminder Android APK
+    max_build_duration: 60
+    environment:
+      java: 17
+      # Add these in the Codemagic UI (Environment variables) and mark them secret:
+      #   REMINDER_KEYSTORE_BASE64   base64 of the .jks used by every published APK
+      #   REMINDER_STORE_PASSWORD
+      #   REMINDER_KEY_ALIAS
+      #   REMINDER_KEY_PASSWORD
+      # Optional:
+      #   REMINDER_VERSION_CODE      e.g. 16 (must be greater than the installed one)
+      #   REMINDER_VERSION_NAME      e.g. 3.0.2
+      #   REMINDER_APPLICATION_ID    defaults to com.iborn.reminder
+    scripts:
+      - name: Prepare signing key
+        script: |
+          set -euo pipefail
+          if [ -n "${REMINDER_KEYSTORE_BASE64:-}" ]; then
+            echo "$REMINDER_KEYSTORE_BASE64" | base64 --decode > "$CM_BUILD_DIR/reminder-release.jks"
+            echo "REMINDER_KEYSTORE_PATH=$CM_BUILD_DIR/reminder-release.jks" >> "$CM_ENV"
+            echo "Signing key decoded."
+          else
+            echo "REMINDER_KEYSTORE_BASE64 is not set; the build will fall back to debug signing."
+          fi
+      - name: Build APK
+        script: |
+          set -euo pipefail
+          chmod +x gradlew
+          if [ -n "${REMINDER_KEYSTORE_BASE64:-}" ] && [ -n "${REMINDER_STORE_PASSWORD:-}" ] && [ -n "${REMINDER_KEY_ALIAS:-}" ] && [ -n "${REMINDER_KEY_PASSWORD:-}" ]; then
+            echo "Building a signed release APK."
+            ./gradlew --no-daemon --stacktrace clean assembleRelease
+            APK="app/build/outputs/apk/release/app-release.apk"
+            OUT="build/outputs/apk/release/Reminder-${REMINDER_VERSION_NAME:-3.0.1}.apk"
+          else
+            echo "WARNING: signing secrets are incomplete. Building a debug APK; it cannot update an installed release."
+            ./gradlew --no-daemon --stacktrace clean assembleDebug
+            APK="app/build/outputs/apk/debug/app-debug.apk"
+            OUT="build/outputs/apk/debug/Reminder-${REMINDER_VERSION_NAME:-3.0.1}-debug.apk"
+          fi
+          test -s "$APK"
+          mkdir -p "$(dirname "$OUT")"
+          cp "$APK" "$OUT"
+          echo "APK created: $OUT"
+    artifacts:
+      - app/build/outputs/apk/**/*.apk
+      - build/outputs/apk/**/*.apk
