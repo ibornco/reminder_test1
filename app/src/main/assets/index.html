@@ -300,6 +300,8 @@ button:focus-visible,[onclick]:focus-visible{outline:2px solid var(--mint);outli
 .data-list{display:grid;gap:9px;margin-top:12px}
 .data-card{padding:13px;border-radius:16px;background:linear-gradient(145deg,#222f2b,#151e1d);border:1px solid #35453d;display:flex;align-items:center;gap:10px;justify-content:space-between}
 .data-card .main{min-width:0;flex:1}.data-card b{font-size:12px}.data-card small{display:block;color:var(--muted);font-size:10px;margin-top:5px;line-height:1.7}
+.lot-actions{display:flex;gap:6px;width:100%;margin-top:9px;flex-wrap:wrap}
+.lot-actions .icon-btn{flex:1;min-width:70px;justify-content:center;text-align:center}
 .actions{display:flex;gap:5px;flex-shrink:0}.icon-btn{border:1px solid #43564a;background:#1b2922;color:#d9ebd9;border-radius:9px;padding:7px 9px;font-size:11px}.icon-btn.danger{color:#ffaaaa;border-color:#704444}
 .field{display:grid;gap:6px;margin:11px 0}.field label{font-size:11px;color:#b9c8bc}.field input,.field select,.field textarea{width:100%;border:1px solid #405447;border-radius:12px;padding:12px;background:#101916;color:#edf3ed;font:12px Tahoma,Arial;outline:none}.field textarea{min-height:75px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--mint)}
 .modal-backdrop{position:fixed;inset:0;background:#000b;z-index:50;display:none;align-items:flex-end;justify-content:center;padding:14px}.modal-backdrop.show{display:flex}.modal{width:min(100%,460px);max-height:88dvh;overflow:auto;background:linear-gradient(145deg,#26372e,#111a16);border:1px solid #58705d;border-radius:23px;padding:18px;box-shadow:0 18px 60px #000b;animation:pageIn .2s ease}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.modal-head b{font-size:15px}.modal-close{border:0;background:#34483a;color:#fff;border-radius:10px;padding:7px 10px;font-size:16px}.empty-state{padding:18px;text-align:center;color:#8f9e94;font-size:11px;line-height:2;border:1px dashed #3c5044;border-radius:15px}.kpi-line{display:flex;justify-content:space-between;gap:10px;font-size:11px;padding:9px 0;border-bottom:1px solid #ffffff12}.kpi-line:last-child{border:0}.tag{font-size:9px;border-radius:8px;padding:5px 8px;background:#294031;color:var(--mint)}
@@ -873,7 +875,7 @@ body.light .setup-logo .ico-svg{color:#1f6a37}
   <div class="store-card" onclick="go('transfer')"><svg class="card-arrow"><use href="#i-arrow-up-left"/></svg><div class="ico"><svg class="ico-svg"><use href="#i-truck"/></svg></div><b>ترانسفر انبار</b><small>ورود و خروج کالا با شماره شعبه</small></div>
   <div class="store-card" onclick="go('history')"><svg class="card-arrow"><use href="#i-arrow-up-left"/></svg><div class="ico"><svg class="ico-svg"><use href="#i-history"/></svg></div><b>تاریخچه</b><small>سوابق ثبت و تغییرات</small></div>
  </div>
- <div class="store-alert" id="storeAlert" style="display:none">
+ <div class="store-alert" id="storeAlert" style="display:none" onclick="openUrgentPanel()" role="button">
   <div><b><svg class="ico-svg inline-ico"><use href="#i-triangle-alert"/></svg>نیازمند توجه فوری</b><small>محصولاتی که باید بررسی شوند</small></div>
   <strong id="storeAlertCount">۰ مورد</strong>
  </div>
@@ -1139,9 +1141,72 @@ function renderCalendarDay(){
   const key=calendarState.selected;
   const lots=db.lots.filter(l=>{const p=jalaliToParts(l.date);return p&&(p.jy+'/'+p.jm+'/'+p.jd)===key;});
   if(title)title.textContent=faDateLabel(key);
-  el.innerHTML=lots.length?lots.map(l=>{const d=lotDaysLeft(l);const label=d===null?'—':d<0?'منقضی شده':d===0?'امروز منقضی می‌شود':fa(d)+' روز مانده';const cls=d===null?'info':d<0?'danger':d<=7?'warn':'ok';return '<div class="data-card"><div class="main"><b>'+esc(l.productName)+'</b><small>تعداد: '+fa(l.qty)+'</small></div><span class="tag tag-'+cls+'">'+label+'</span></div>';}).join(''):empty('در این روز سری انقضا ثبت نشده است.');
+  el.innerHTML=lots.length?lots.map(l=>lotActionsHtml(l,lotDaysLeft(l))).join(''):empty('در این روز سری انقضا ثبت نشده است.');
 }
-function urgentLots(){return db.lots.filter(l=>{const d=lotDaysLeft(l);return d!==null&&d<=7;});}
+/* ردیف سری انقضا با عملیات اتمام، جمع‌آوری و تغییر تعداد */
+function lotActionsHtml(l,d){
+  const label=d===null?'—':d<0?'منقضی شده':d===0?'امروز منقضی می‌شود':fa(d)+' روز مانده';
+  const cls=d===null?'info':d<0?'danger':d<=3?'warn':'ok';
+  return '<div class="data-card" data-lot-row="'+esc(l.id)+'"><div class="main"><b>'+esc(l.productName)+'</b><small>انقضا: '+esc(faDateLabel(l.date))+' · تعداد: '+fa(l.qty)+'</small></div><span class="tag tag-'+cls+'">'+label+'</span><div class="lot-actions"><button type="button" class="icon-btn" onclick="lotFinish(\''+esc(l.id)+'\')">اتمام</button><button type="button" class="icon-btn" onclick="lotCollect(\''+esc(l.id)+'\')">جمع‌آوری</button><button type="button" class="icon-btn" onclick="lotChangeQty(\''+esc(l.id)+'\')">تغییر تعداد</button></div></div>';
+}
+function openUrgentPanel(){
+  const list=urgentLots();
+  openModal('نیازمند توجه فوری',
+    (list.length?list.map(l=>lotActionsHtml(l,lotDaysLeft(l))).join(''):empty('مورد بحرانی وجود ندارد.'))+
+    '<p class="setting-note">«اتمام» سری را می‌بندد و حذف می‌کند؛ «جمع‌آوری» سری را حذف و یک فیره به اندازه‌ی تعدادش ثبت می‌کند؛ «تغییر تعداد» شمارش واقعی قفسه را ثبت می‌کند. تغییرها بعد از اتصال به سرور هم آنجا اعمال می‌شوند.</p>');
+}
+async function lotFinish(id){
+  const l=db.lots.find(x=>x.id===id);if(!l)return;
+  db.lots=db.lots.filter(x=>x.id!==id);
+  log('اتمام سری انقضا',l.productName);
+  saveDB();renderAll();closeModal();
+  try{
+    if(l.serverBatchId)await storeApi('DELETE','/batches/'+l.serverBatchId);
+    await storeBootstrap({silent:true});
+    storeToast('سری «'+l.productName+'» تمام شد.');
+  }catch(e){storeToast(storeErrorText(e),true)}
+}
+async function lotCollect(id){
+  const l=db.lots.find(x=>x.id===id);if(!l)return;
+  const p=db.products.find(x=>x.id===l.productId);
+  db.lots=db.lots.filter(x=>x.id!==id);
+  if(l.qty>0)db.ledger.unshift({id:uid(),productId:l.productId,productName:l.productName,type:'minus',qty:l.qty,note:'جمع‌آوری سری منقضی',date:new Date().toLocaleString('fa-IR')});
+  log('جمع‌آوری سری انقضا',l.productName);
+  saveDB();renderAll();closeModal();
+  try{
+    if(l.serverBatchId)await storeApi('DELETE','/batches/'+l.serverBatchId);
+    if(p&&p.serverId&&l.qty>0)await storeApi('POST','/ledger',{product_id:p.serverId,kind:'out',quantity:l.qty,note:'جمع‌آوری سری منقضی',moved_on:jalaliToISO(todayJalaliString())});
+    await storeBootstrap({silent:true});
+    storeToast('سری جمع‌آوری شد و فیره‌اش ثبت شد.');
+  }catch(e){storeToast(storeErrorText(e),true)}
+}
+function lotChangeQty(id){
+  const l=db.lots.find(x=>x.id===id);if(!l)return;
+  const row=document.querySelector('[data-lot-row="'+CSS.escape(id)+'"]');if(!row||row.dataset.editing)return;
+  row.dataset.editing='1';
+  const main=row.querySelector('.main');
+  main.innerHTML='<div class="chip-input" style="flex:1"><input type="number" min="0" value="'+Number(l.qty||0)+'" enterkeyhint="done"><button type="button" data-qty-save="1">ثبت</button><button type="button" class="chip-cancel" data-qty-cancel="1">×</button></div>';
+  const input=main.querySelector('input');
+  const commit=()=>lotSetQty(id,input.value);
+  const cancel=()=>renderAll();
+  main.querySelector('[data-qty-save]').addEventListener('click',commit);
+  main.querySelector('[data-qty-cancel]').addEventListener('click',cancel);
+  input.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();commit()}else if(ev.key==='Escape'){cancel()}});
+  input.focus();input.select();
+}
+async function lotSetQty(id,val){
+  const l=db.lots.find(x=>x.id===id);if(!l)return;
+  const qty=Math.max(0,Math.floor(Number(val)||0));
+  l.qty=qty;
+  log('تغییر تعداد سری',l.productName);
+  saveDB();renderAll();closeModal();
+  try{
+    if(l.serverBatchId)await storeApi('POST','/batches/'+l.serverBatchId+'/check',{counted_quantity:qty});
+    await storeBootstrap({silent:true});
+    storeToast('تعداد «'+l.productName+'» به '+fa(qty)+' رسید.');
+  }catch(e){storeToast(storeErrorText(e),true)}
+}
+function urgentLots(){return db.lots.filter(l=>{const d=lotDaysLeft(l);return d!==null&&d<=7;}).sort((a,b)=>lotDaysLeft(a)-lotDaysLeft(b));}
 function renderStoreAlert(){const box=document.getElementById('storeAlert');if(!box)return;const n=urgentLots().length;box.style.display=n>0?'':'none';const c=document.getElementById('storeAlertCount');if(c)c.textContent=fa(n)+' مورد';}
 function renderHistory(){const el=document.getElementById('historyList');if(!el)return;el.innerHTML=db.history.length?db.history.map(x=>`<div class="data-card"><div class="main"><b>${esc(x.action)}</b><small>${esc(x.detail)} · ${esc(x.date)}</small></div></div>`).join(''):empty('هنوز فعالیتی ثبت نشده است.')}
 function addPersonal(type){const config={reminders:['یادآور جدید','عنوان یادآور','زمان (مثلاً ۱۸:۳۰)'],tasks:['کار جدید','عنوان کار','موعد (اختیاری)'],goals:['هدف جدید','عنوان هدف','توضیحات']}[type];const extraField=type==='tasks'?field(config[2],'extra','','text','readonly data-picker="date" class="date-field"'):field(config[2],'extra');const dateField=type==='reminders'?field('تاریخ (شمسی)','date',todayJalaliString(),'text','readonly data-picker="date" class="date-field"'):'';openModal(config[0],`${field(config[1],'title')}${extraField}${dateField}<div class="btn-row"><button class="btn" onclick="savePersonal('${type}')">ثبت</button></div>`)}
@@ -1467,6 +1532,25 @@ function storeAdoptProduct(product, serverId) {
   rename(db.transfers);
   return product;
 }
+/* محصولات فقط-محلی به کاتالوگ مشترک سرور فرستاده می‌شوند تا در همه
+   فروشگاه‌ها یکسان دیده شوند. سرور خودش تکراری نمی‌سازد. */
+async function storePushLocalProducts(){
+  const locals = storeLocalOnly(db.products);
+  if (!locals.length) return false;
+  let pushed = false;
+  for (const p of locals) {
+    try {
+      const r = await storeApi('POST', '/products', {
+        name: p.name, barcode: p.code || '', category: p.note || '',
+        brand: p.brand || '', product_type: p.product_type || ''
+      });
+      storeAdoptProduct(p, r && r.id);
+      pushed = true;
+    } catch (e) { break; }
+  }
+  if (pushed) { saveDB(); renderAll(); }
+  return pushed;
+}
 function storeMerge(data) {
   const prevByServer = {};
   (db.products || []).forEach(p => { if (p.serverId != null) prevByServer[String(p.serverId)] = p; });
@@ -1595,8 +1679,7 @@ async function storeBootstrap(opts) {
   updateNetStatusUI();
   try {
     let data = await storeApi('GET', '/bootstrap');
-    if (!(data.products || []).length && db.products.length && storeCodeValue() === DEFAULT_STORE_CODE
-        && !localStorage.getItem('store_migrated_v1')) {
+    if (!(data.products || []).length && db.products.length && !localStorage.getItem('store_migrated_v1')) {
       const moved = await storeMigrateLocal();
       if (moved) data = await storeApi('GET', '/bootstrap');
     }
@@ -1607,6 +1690,12 @@ async function storeBootstrap(opts) {
     }
     if (data.profile) db.profile.name = data.profile.display_name || db.profile.name;
     storeMerge(data);
+    /* کاتالوگ مشترک است: محصولاتی که فقط روی همین دستگاه بودند، به سرور
+       فرستاده می‌شوند تا در همه فروشگاه‌ها دیده شوند. */
+    if (await storePushLocalProducts()) {
+      data = await storeApi('GET', '/bootstrap');
+      storeMerge(data);
+    }
     storeNet.state = 'online';
     storeNet.error = '';
     storeNet.lastSync = Date.now();
