@@ -1,4 +1,4 @@
-﻿
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -30,13 +30,6 @@ button{font:inherit;cursor:pointer}
 .brand{font-size:23px;font-weight:900;letter-spacing:1px}
 .brand span{color:var(--mint)}
 .sub{font-size:10px;color:var(--muted);margin-top:6px}
-.header-avatar{
- width:43px;height:43px;border-radius:15px;
- display:grid;place-items:center;font-size:20px;
- background:linear-gradient(145deg,#526e57,#1c3022);
- border:1px solid #6b896b;
- box-shadow:5px 6px 13px #030806,inset 1px 1px 4px #ffffff40;
-}
 .content{padding:0 18px}
 .page{display:none;animation:pageIn .3s ease}
 .page.active{display:block}
@@ -167,14 +160,6 @@ h2{font-size:21px;margin:12px 0 6px}
 .timeline-item small{display:block;font-size:9px;color:#98a9c2;margin-top:5px}
 
 /* STORE */
-.store-head{
- padding:21px;border-radius:24px;
- background:linear-gradient(145deg,#3b5940,#1e3426,#132219);
- border:1px solid #607d5e;
- box-shadow:8px 10px 22px #030806,inset 1px 1px 3px #ffffff2b;
-}
-.store-head h3{font-size:19px;margin:0;color:#d6f6c4}
-.store-head p{font-size:10px;color:#b3c4b2;line-height:1.8;margin:10px 0 0}
 .store-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .store-card{
  position:relative;overflow:hidden;padding:16px;border-radius:21px;
@@ -450,8 +435,6 @@ body.light .date-chip{color:#2c4a34;background:#e8f2e9;border-color:#c9dccd}
 /* ---------- آیکون‌های خطی Lucide (ISC) ---------- */
 .ico-svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .inline-ico{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin-inline-end:6px}
-.header-avatar{color:var(--mint)}
-.header-avatar .ico-svg{width:22px;height:22px}
 .profile-photo{color:#eaffdd}
 .profile-photo .ico-svg{width:33px;height:33px}
 .verified .ico-svg{width:13px;height:13px;display:inline-block;vertical-align:-2px;margin-inline-end:4px}
@@ -486,7 +469,6 @@ body.light .sym-lots{background:linear-gradient(160deg,#fff,#e6dcf7);border-colo
 body.light .personal-card .ico{background:linear-gradient(160deg,#fff,#dbe5f7);border-color:#b9c9e6;color:#2f4f8f;box-shadow:inset 0 1px 0 #fff,0 5px 10px -8px #2b3f6b66}
 body.light .store-card .ico{color:#245c34}
 body.light .store-card .card-arrow{color:#4d7c5a}
-body.light .header-avatar{color:#245c34}
 body.light .profile-photo{color:#1e5a30}
 body.light .personal-banner .banner-ico{color:#3b5a96}
 
@@ -558,7 +540,6 @@ body.light .icon-btn.danger{background:linear-gradient(180deg,#ffffffd9 0,#fffff
 body.light{--text:#13261a;--muted:#5b7363;--line:#c6d8cb;--mint:#2f7a45;--green:#4b8f5b;color:#13261a}
 body.light .brand span{color:#2f7a45}
 body.light .sub{color:#5b7363}
-body.light .header-avatar{background:linear-gradient(145deg,#f4faf5,#cfe3d4);border-color:#b8d0be;box-shadow:4px 6px 12px #2c4a3633,inset 1px 1px 3px #fff;color:#245c34}
 body.light .hero{background:linear-gradient(122deg,#ffffffcc 0,#ffffff00 45%),linear-gradient(148deg,#e3f2e6,#cbe4d1 55%,#bcd9c3);border-color:#a9c9b1;box-shadow:0 14px 26px -18px #24412c66,inset 0 1px 0 #fff}
 body.light .hero small{color:#4e6d58}
 body.light .hero strong{color:#1d5a2e;text-shadow:none}
@@ -569,9 +550,6 @@ body.light .store-card{background:linear-gradient(180deg,#ffffffcc 0,#e7f2e9 100
 body.light .store-card .ico{background:linear-gradient(160deg,#fff,#cfe6d3);border:1px solid #fff;box-shadow:0 4px 9px -5px #2c4a3673,inset 0 1px 0 #fff;color:#245c34}
 body.light .store-card small{color:#55705e}
 body.light .store-card .arrow{color:#4d7c5a}
-body.light .store-head{background:linear-gradient(145deg,#e0f0e2,#c6dfcc 58%,#b7d5bf);border-color:#a3c4ab;box-shadow:0 12px 22px -18px #24412c66,inset 0 1px 0 #fff}
-body.light .store-head h3{color:#1c4f2b}
-body.light .store-head p{color:#4e6b57}
 body.light .store-alert{background:linear-gradient(145deg,#fff4e4,#f6e7d2);border-color:#e0c39b;box-shadow:inset 0 1px 0 #fff,0 8px 18px -16px #7a5a2e66}
 body.light .store-alert small{color:#8a6b45}
 body.light .personal-banner{background:linear-gradient(125deg,#e6edff,#d5dff7 55%,#c9d5f2);border-color:#b2c3e6;box-shadow:0 12px 22px -18px #2b3f6b66,inset 0 1px 0 #fff}
@@ -619,16 +597,6 @@ body.light .pill,body.light .tag{background:#dcefdc;color:#1e6a36}
 body.light .stat strong{color:#2f7a45}
 body.light .empty-state{color:#5b7363}
 body.light .btn.ghost,body.light .btn[onclick*="closeModal()"]{background:linear-gradient(180deg,#ffffff,#e6f0e8);border-color:#bcd2c2;color:#1c3324;box-shadow:inset 0 1px 0 #fff,0 8px 16px -12px #23402b55}
-
-/* ---------- دکمه بک شناور گوشه ---------- */
-.back-float{
- position:fixed;bottom:110px;right:18px;z-index:100;
- width:44px;height:44px;border-radius:14px;display:none;align-items:center;justify-content:center;
- background:linear-gradient(160deg,#405e45,#20392a);border:1px solid #6b896b;color:#eaf5e6;
- box-shadow:5px 7px 14px #030706,inset 1px 1px 3px #ffffff30;cursor:pointer;font-size:10px;
- flex-direction:column;gap:3px;padding:4px 2px;transition:transform .18s,box-shadow .18s}
-.back-float:active{transform:scale(.96);filter:brightness(1.12)}
-.back-float.show{display:flex}
 
 /* ---------- آیکون وضعیت اتصال سرور (گوشه) ---------- */
 .net-status{position:fixed;top:16px;right:16px;z-index:110;display:flex;align-items:center;gap:8px;
@@ -698,9 +666,52 @@ body.light .chip-field>label{color:#446050}
 .mini-tag.info{background:#2a3a4a;color:#bcd9f5;border-color:#4a6580}
 body.light .mini-tag{background:#e2f3e3;color:#1e6a36;border-color:#a9cfaf}
 body.light .mini-tag.info{background:#e3eefa;color:#2a5f8f;border-color:#b5cfe6}
+
+/* ---------- انتخاب فروشگاه در اولین اجرا ---------- */
+.store-setup{
+ position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
+ padding:22px;background:radial-gradient(ellipse at 80% 0%,#294735 0,transparent 42%),#080d0c;
+}
+.store-setup.show{display:flex}
+.setup-card{
+ width:100%;max-width:400px;border:1px solid #3f5647;border-radius:24px;padding:24px;
+ background:linear-gradient(160deg,#1c2b22,#0f1713);
+ box-shadow:0 24px 70px -20px #000,inset 0 1px 0 #ffffff14;
+}
+.setup-logo{
+ width:62px;height:62px;border-radius:19px;display:grid;place-items:center;margin-bottom:14px;
+ background:linear-gradient(145deg,#4a6d52,#1d3324);border:1px solid #6b896b;
+ box-shadow:inset 1px 1px 4px #ffffff30,0 8px 20px -10px #000;
+}
+.setup-logo .ico-svg{width:30px;height:30px;color:var(--mint)}
+.setup-card h2{margin:0 0 6px;font-size:20px}
+.setup-card p{font-size:11px;line-height:1.9;color:#a8b8ad;margin:0 0 15px}
+.setup-card .btn{width:100%;margin-top:9px}
+.setup-error{color:#ff9a9a;font-size:11px;min-height:18px;margin-top:8px;line-height:1.7}
+.setup-note{font-size:9px;color:#83948a;line-height:1.9;margin-top:12px}
+.setup-note b{color:#c5f4a9}
+body.light .store-setup{background:radial-gradient(ellipse at 80% 0%,#d8ecda 0,transparent 42%),#eef6ef}
+body.light .setup-card{background:linear-gradient(160deg,#ffffff,#e9f3ea);border-color:#c8dbcc;box-shadow:0 24px 70px -24px #24412c55,inset 0 1px 0 #fff}
+body.light .setup-card p{color:#4d6655}
+body.light .setup-note{color:#5b7363}
+body.light .setup-logo{background:linear-gradient(145deg,#e7f4e8,#c6dfc9);border-color:#a9cfaf}
+body.light .setup-logo .ico-svg{color:#1f6a37}
 </style>
 </head>
 <body>
+<div class="store-setup" id="storeSetup">
+ <div class="setup-card">
+  <div class="setup-logo"><svg class="ico-svg"><use href="#i-store"/></svg></div>
+  <h2>اتصال به فروشگاه</h2>
+  <p>کد فروشگاه را وارد کنید تا به اطلاعات همان فروشگاه وصل شوید. این صفحه ورود حساب نیست؛ فقط فضای کاری فروشگاه را انتخاب می‌کند.</p>
+  <div class="field"><label>کد فروشگاه</label><input id="setupStoreCode" placeholder="مثلاً iborn" autocomplete="off" spellcheck="false" dir="ltr"></div>
+  <div class="field"><label>نام فروشگاه (اختیاری)</label><input id="setupStoreName" placeholder="مثلاً فروشگاه مرکزی"></div>
+  <button class="btn" id="setupConnectBtn" onclick="saveStoreSetup(false)">اتصال به فروشگاه</button>
+  <button class="btn secondary" onclick="saveStoreSetup(true)">ادامه بدون اتصال</button>
+  <div class="setup-error" id="setupError"></div>
+  <p class="setup-note">کد فروشگاه همان کلید فضای کاری است. اگر قبلاً از نسخه قبلی استفاده کرده‌اید، کد <b>iborn</b> اطلاعات فعلی شما را باز می‌کند.</p>
+ </div>
+</div>
 <svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
   <symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
   <symbol id="i-store" viewBox="0 0 24 24"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5" /> <path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244" /> <path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05" /></symbol>
@@ -751,9 +762,6 @@ body.light .mini-tag.info{background:#e3eefa;color:#2a5f8f;border-color:#b5cfe6}
  <div class="header-avatar"><svg class="ico-svg"><use href="#i-sparkles"/></svg></div>
  <div class="net-badge" id="notifBadge" onclick="storeOpenNotifications()">۰</div>
 </header>
-
-<!-- دکمه بک شناور گوشه -->
-<button class="back-float" id="backFloat" onclick="goBack()"><svg class="ico-svg"><use href="#i-arrow-left-right"/></svg><span>بازگشت</span></button>
 
 <!-- وضعیت اتصال سرور (گوشه) -->
 <div class="net-status" id="netStatus"><div class="dot off"></div><span id="netText">آفلاین</span></div>
@@ -840,18 +848,12 @@ body.light .mini-tag.info{background:#e3eefa;color:#2a5f8f;border-color:#b5cfe6}
   <div class="card stat"><div class="symbol sym-reminders"><svg class="ico-svg"><use href="#i-alarm-clock"/></svg></div><strong id="statReminders">۰</strong><small>یادآور فعال</small></div>
   <div class="card stat"><div class="symbol sym-progress"><svg class="ico-svg"><use href="#i-percent"/></svg></div><strong id="statProgress">۰٪</strong><small>پیشرفت امروز</small></div>
  </div>
- <div class="section-title">دسترسی سریع</div>
- <div class="rowcard" onclick="go('store')"><b><svg class="ico-svg inline-ico"><use href="#i-shopping-basket"/></svg>مدیریت فروشگاه</b><span class="pill">باز کردن ←</span></div>
 </section>
 
 <!-- STORE -->
 <section class="page" id="store">
  <h2>مدیریت فروشگاه</h2>
  <div class="desc">مرکز کنترل محصولات، انقضا و گزارش‌های فروشگاه</div>
- <div class="store-head">
-  <h3>Store Center</h3>
-  <p>تمام ابزارهای مدیریتی فروشگاه در یک محیط یکپارچه و حرفه‌ای</p>
- </div>
  <div class="store-account" id="storeAccountBar" onclick="storeAccountPanel()">
   <div class="ico"><svg class="ico-svg"><use href="#i-circle-user-round"/></svg></div>
   <div class="store-account-text"><b id="storeAccountTitle">مدیریت فروشگاه</b><small id="storeAccountSub">در حال اتصال به سرور…</small></div>
@@ -1035,7 +1037,7 @@ body.light .mini-tag.info{background:#e3eefa;color:#2a5f8f;border-color:#b5cfe6}
 const DB_KEY='reminder_webview_data_v1';
 const todayISO=()=>new Date().toISOString().slice(0,10);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const blankDB=()=>({products:[],lots:[],ledger:[],prices:[],transfers:[],reminders:[],tasks:[],goals:[],history:[],brands:[],productTypes:[],profile:{name:'مدیریت فروشگاه',workplace:'',phone:''},settings:{theme:'dark'}});
+const blankDB=()=>({products:[],lots:[],ledger:[],prices:[],transfers:[],reminders:[],tasks:[],goals:[],history:[],brands:[],productTypes:[],profile:{name:'مدیریت فروشگاه',workplace:'',phone:''},settings:{theme:'dark',storeCode:'',storeName:''}});
 let db=loadDB();
 function loadDB(){try{return {...blankDB(),...JSON.parse(localStorage.getItem(DB_KEY)||'{}')}}catch(e){return blankDB()}}
 function saveDB(){localStorage.setItem(DB_KEY,JSON.stringify(db));renderAll();syncNotifications()}
@@ -1044,9 +1046,8 @@ function fa(n){return String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d])}
 const toFaDigits=s=>String(s??'').replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
 function normalizeDateInput(v){const s=enDigits(v).trim().replace(/[.\-]/g,'/');const m=s.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);if(!m)return '';const y=m[1],mo=String(Number(m[2])).padStart(2,'0'),d=String(Number(m[3])).padStart(2,'0');return parseAppDate(y+'/'+mo+'/'+d)?(y+'/'+mo+'/'+d):''}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function go(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));const target=document.getElementById(id);if(!target)return;target.classList.add('active');document.querySelectorAll('.nav-btn').forEach(n=>n.classList.remove('active'));if(btn&&btn.classList.contains('nav-btn'))btn.classList.add('active');else{const index={profile:0,personal:1,home:2,store:3,settings:4,products:3,newlot:3,calendar:3,transfer:3,ledger:3,price:3,history:3}[id];document.querySelectorAll('.nav-btn')[index]?.classList.add('active')}window.scrollTo({top:0,behavior:'smooth'});renderAll();updateBackButton();updateNetStatusUI()}
+function go(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));const target=document.getElementById(id);if(!target)return;target.classList.add('active');document.querySelectorAll('.nav-btn').forEach(n=>n.classList.remove('active'));if(btn&&btn.classList.contains('nav-btn'))btn.classList.add('active');else{const index={profile:0,personal:1,home:2,store:3,settings:4,products:3,newlot:3,calendar:3,transfer:3,ledger:3,price:3,history:3}[id];document.querySelectorAll('.nav-btn')[index]?.classList.add('active')}window.scrollTo({top:0,behavior:'smooth'});renderAll();updateNetStatusUI()}
 function goBack(){const pages=document.querySelectorAll('.page.active');const id=pages.length?pages[0].id:'home';const subpages=['products','newlot','calendar','ledger','price','history'];if(subpages.includes(id))go('store');else go('home');}
-function updateBackButton(){const el=document.getElementById('backFloat');const page=document.querySelector('.page.active');const hide=['home','profile','personal','settings'].includes(page?page.id:'');el.classList.toggle('show',!hide);}
 function updateNetStatusUI(){const el=document.getElementById('netStatus');const txt=document.getElementById('netText');if(!el)return;const net=(typeof storeNet!=='undefined')?storeNet:null;const st=net&&net.state?net.state:'offline';el.classList.remove('hidden');el.classList.remove('on','warn','off');if(st==='online'){el.classList.add('on');txt.textContent='متصل · سرور';}else if(st==='syncing'){el.classList.add('warn');txt.textContent='در حال همگام‌سازی…';}else{el.classList.add('off');txt.textContent=net&&net.error?net.error:'آفلاین · فیلترشکن را بررسی کنید';}}
 function openModal(title,html){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=html;document.getElementById('modalBackdrop').classList.add('show')}
 function closeModal(){document.getElementById('modalBackdrop').classList.remove('show')}
@@ -1278,13 +1279,14 @@ function confirmDatePicker(){const st=pickerState;const value=st.mode==='date'?t
 document.addEventListener('click',e=>{const el=e.target.closest('[data-picker]');if(!el)return;e.preventDefault();openDatePicker({value:el.value,mode:el.dataset.picker,onConfirm:v=>{el.value=v}})})
 document.getElementById('productSearch')?.addEventListener('input',renderProducts);
 const lt=document.getElementById('lotToday');if(lt)lt.textContent=todayJalaliString();
-updateBackButton();updateNetStatusUI();
+updateNetStatusUI();
 
 </script>
 
 <script>
 /* ================= همگام‌سازی فروشگاه (PythonAnywhere) ================= */
 const STORE_API_BASE = 'https://iborn.pythonanywhere.com/api/v1';
+const DEFAULT_STORE_CODE = 'iborn';
 const STORE_PROFILE = { display_name: 'مدیریت فروشگاه', username: 'store' };
 
 let storeProfile = STORE_PROFILE;
@@ -1298,6 +1300,12 @@ function storeBase() {
 function storeToken() {
   const s = db.settings || {};
   return String(s.storeToken || '').trim();
+}
+function storeCodeValue() {
+  return String(db.settings.storeCode || DEFAULT_STORE_CODE).trim().toLowerCase();
+}
+function storeNameValue() {
+  return String(db.settings.storeName || '').trim();
 }
 function storeUrl(path) {
   return /^https?:\/\//i.test(path) ? path : storeBase() + path;
@@ -1339,7 +1347,7 @@ function storeHttp(method, path, body, idem) {
       }, 32000);
       storePending[id] = { resolve, reject, timer };
       try {
-        AndroidStore.request(id, method, url, body ? JSON.stringify(body) : null, storeToken());
+        AndroidStore.request(id, method, url, body ? JSON.stringify(body) : null, storeToken(), storeCodeValue(), storeNameValue() ? encodeURIComponent(storeNameValue()) : '');
       } catch (e) {
         clearTimeout(timer);
         delete storePending[id];
@@ -1352,6 +1360,8 @@ function storeHttp(method, path, body, idem) {
   const headers = { Accept: 'application/json' };
   const token = storeToken();
   if (token) headers.Authorization = 'Bearer ' + token;
+  headers['X-Store-Code'] = storeCodeValue();
+  if (storeNameValue()) headers['X-Store-Name'] = encodeURIComponent(storeNameValue());
   if (body) headers['Content-Type'] = 'application/json';
   if (idem) headers['X-Idempotency-Key'] = idem;
   return fetch(url, {
@@ -1567,22 +1577,26 @@ async function storeBootstrap(opts) {
   updateNetStatusUI();
   try {
     let data = await storeApi('GET', '/bootstrap');
-    if (!(data.products || []).length && db.products.length && !localStorage.getItem('store_migrated_v1')) {
+    if (!(data.products || []).length && db.products.length && storeCodeValue() === DEFAULT_STORE_CODE
+        && !localStorage.getItem('store_migrated_v1')) {
       const moved = await storeMigrateLocal();
       if (moved) data = await storeApi('GET', '/bootstrap');
     }
-    if (data.profile) {
-      storeProfile = data.profile;
-      db.profile.name = data.profile.display_name || db.profile.name;
+    if (data.store) {
+      db.settings.storeCode = data.store.code || db.settings.storeCode;
+      db.settings.storeName = data.store.name || db.settings.storeName;
+      storeProfile = { display_name: data.store.name || 'مدیریت فروشگاه', username: data.store.code };
     }
+    if (data.profile) db.profile.name = data.profile.display_name || db.profile.name;
     storeMerge(data);
     storeNet.state = 'online';
     storeNet.error = '';
     storeNet.lastSync = Date.now();
     updateNetStatusUI();
-    db.store = { profile: data.profile, lastSync: storeNet.lastSync };
+    db.store = { profile: data.profile, store: data.store, lastSync: storeNet.lastSync };
     saveDB();
-    if (!opts.silent) storeToast('همگام‌سازی انجام شد.');
+    if (data.store && data.store.created && !opts.silent) storeToast('فروشگاه جدید ساخته شد و آماده استفاده است.');
+    else if (!opts.silent) storeToast('همگام‌سازی انجام شد.');
     return true;
   } catch (e) {
     storeNet.state = 'offline';
@@ -1631,6 +1645,67 @@ function storeShowNotificationsModal(notifs) {
   openModal('اعلان‌ها', rows || '<div class="empty-state">هیچ اعلانی ثبت نشده است.</div>');
 }
 
+/* ---------- انتخاب/تغییر فروشگاه ---------- */
+function normalizeStoreCode(v) {
+  return String(v || '').trim().toLowerCase().replace(/\s+/g, '-');
+}
+function storeHideSetup() {
+  document.getElementById('storeSetup')?.classList.remove('show');
+}
+function storeShowSetup(message) {
+  const box = document.getElementById('storeSetup');
+  if (!box) return;
+  const code = document.getElementById('setupStoreCode');
+  const name = document.getElementById('setupStoreName');
+  const err = document.getElementById('setupError');
+  if (code) code.value = db.settings.storeCode || '';
+  if (name) name.value = db.settings.storeName || '';
+  if (err) err.textContent = message || '';
+  box.classList.add('show');
+  setTimeout(() => code?.focus(), 60);
+}
+function storeChangePrompt() {
+  if (!confirm('با تغییر کد فروشگاه، اطلاعات فروشگاه فعلی از این دستگاه پاک می‌شود و اطلاعات فروشگاه جدید بارگذاری می‌شود. اطلاعات شخصی (یادآورها، کارها و اهداف) دست‌نخورده می‌ماند. ادامه می‌دهید؟')) return;
+  closeModal();
+  storeShowSetup();
+}
+async function saveStoreSetup(offline) {
+  const codeInput = document.getElementById('setupStoreCode');
+  const nameInput = document.getElementById('setupStoreName');
+  const err = document.getElementById('setupError');
+  const code = normalizeStoreCode(codeInput?.value);
+  const name = String(nameInput?.value || '').trim().slice(0, 80);
+  if (!/^[a-z0-9][a-z0-9_-]{1,39}$/.test(code)) {
+    if (err) err.textContent = 'کد فروشگاه باید ۲ تا ۴۰ نویسهٔ انگلیسی، عدد، خط تیره یا زیرخط باشد.';
+    codeInput?.focus();
+    return;
+  }
+  const changed = code !== storeCodeValue() || !db.settings.storeCode;
+  db.settings.storeCode = code;
+  if (name) db.settings.storeName = name;
+  if (changed) {
+    db.products = []; db.lots = []; db.ledger = []; db.prices = []; db.transfers = [];
+    db.store = null;
+    storeProfile = { display_name: name || 'مدیریت فروشگاه', username: code };
+  }
+  saveDB();
+  storeHideSetup();
+  if (offline) {
+    storeNet = { state: 'offline', error: 'حالت آفلاین؛ برای همگام‌سازی به اینترنت وصل شوید.', lastSync: storeNet.lastSync || 0 };
+    applyStoreUI();
+    updateNetStatusUI();
+    storeToast('فروشگاه «' + code + '» ذخیره شد. هنگام اتصال همگام می‌شود.');
+    return;
+  }
+  const btn = document.getElementById('setupConnectBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'در حال اتصال…'; }
+  try {
+    await storeBootstrap();
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'اتصال به فروشگاه'; }
+  }
+}
+
 /* ---------- نمایش وضعیت ---------- */
 function applyStoreUI() {
   const bar = document.getElementById('storeAccountBar');
@@ -1641,7 +1716,7 @@ function applyStoreUI() {
     const pill = document.getElementById('storeAccountPill');
     bar.classList.toggle('online', storeNet.state === 'online');
     bar.classList.toggle('offline', storeNet.state !== 'online');
-    if (title) title.textContent = p.display_name || 'مدیریت فروشگاه';
+    if (title) title.textContent = db.settings.storeName || p.display_name || 'مدیریت فروشگاه';
     let text = 'قطع ارتباط';
     let dot = 'warn';
     if (storeNet.state === 'syncing') { text = 'در حال همگام‌سازی…'; }
@@ -1649,7 +1724,7 @@ function applyStoreUI() {
       dot = 'on';
       text = 'متصل · آخرین همگام‌سازی ' + (storeNet.lastSync ? faDateTime(storeNet.lastSync) : '—');
     } else if (storeNet.error) { text = storeNet.error; }
-    if (sub) sub.innerHTML = '<span class="sync-dot ' + dot + '"></span>' + esc(text);
+    if (sub) sub.innerHTML = '<span class="sync-dot ' + dot + '"></span>' + esc('کد ' + storeCodeValue() + ' · ' + text);
     if (pill) pill.textContent = storeNet.state === 'online' ? 'متصل' : 'تلاش دوباره';
   }
   const ss = document.getElementById('storeSettingState');
@@ -1663,15 +1738,16 @@ function storeAccountPanel() {
   const status = storeNet.state === 'online' ? 'متصل' : (storeNet.state === 'syncing' ? 'در حال همگام‌سازی' : 'قطع');
   openModal('وضعیت فروشگاه',
     '<div class="account-grid">' +
-      '<div class="account-cell"><small>فضای کاری</small><b>' + esc(p.display_name || 'مدیریت فروشگاه') + '</b></div>' +
+      '<div class="account-cell"><small>فضای کاری</small><b>' + esc(db.settings.storeName || p.display_name || 'مدیریت فروشگاه') + '</b></div>' +
+      '<div class="account-cell"><small>کد فروشگاه</small><b dir="ltr">' + esc(storeCodeValue()) + '</b></div>' +
       '<div class="account-cell"><small>وضعیت</small><b>' + status + '</b></div>' +
       '<div class="account-cell"><small>آخرین همگام‌سازی</small><b>' + esc(last) + '</b></div>' +
       '<div class="account-cell"><small>آدرس سرور</small><b>' + esc(storeBase()) + '</b></div>' +
       '<div class="account-cell"><small>توکن دسترسی</small><b>' + (storeToken() ? 'تنظیم شده' : 'تنظیم نشده') + '</b></div>' +
     '</div>' +
-    '<p class="panel-hint">اطلاعات شخصی (یادآورها، کارهای شخصی و اهداف) روی همین دستگاه می‌ماند و به سرور ارسال نمی‌شود. فقط اطلاعات فروشگاه همگام می‌شود؛ رکوردهایی که آفلاین ثبت شده‌اند پاک نمی‌شوند و بعد از وصل شدن سرور باقی می‌مانند.</p>' +
+    '<p class="panel-hint">اطلاعات شخصی (یادآورها، کارهای شخصی و اهداف) روی همین دستگاه می‌ماند و به سرور ارسال نمی‌شود. فقط اطلاعات فروشگاه همگام می‌شود؛ رکوردهایی که آفلاین ثبت شده‌اند پاک نمی‌شوند و بعد از وصل شدن سرور باقی می‌مانند. هر کد فروشگاه هم داده‌های جداگانهٔ خودش را دارد.</p>' +
     '<div class="btn-row"><button class="btn" onclick="storeBootstrap()">همگام‌سازی الان</button></div>' +
-    '<div class="btn-row"><button class="btn secondary" onclick="storeServerForm()">سرور و توکن</button></div>'
+    '<div class="btn-row"><button class="btn secondary" onclick="storeChangePrompt()">تغییر فروشگاه</button><button class="btn secondary" onclick="storeServerForm()">سرور و توکن</button></div>'
   );
 }
 function storeServerForm() {
@@ -1948,6 +2024,19 @@ settingAction = function (s) {
 /* ---------- شروع ---------- */
 (function storeInit() {
   applyStoreUI();
+  if (!db.settings.storeCode) {
+    const hasStoreData = db.products.length || db.lots.length || db.ledger.length ||
+      db.prices.length || (db.transfers || []).length;
+    if (hasStoreData) {
+      // Upgrade path: the old single-store build keeps using the default workspace.
+      db.settings.storeCode = DEFAULT_STORE_CODE;
+      saveDB();
+      storeStart();
+    } else {
+      storeShowSetup();
+    }
+    return;
+  }
   storeStart();
 })();
 renderAll();

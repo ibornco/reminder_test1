@@ -23,7 +23,15 @@ class StoreBridge(
     private val maxBodyChars = 4 * 1024 * 1024
 
     @JavascriptInterface
-    fun request(id: String, method: String, url: String, body: String?, token: String?) {
+    fun request(
+        id: String,
+        method: String,
+        url: String,
+        body: String?,
+        token: String?,
+        storeCode: String?,
+        encodedStoreName: String?
+    ) {
         pool.execute {
             var status = 0
             var payload = ""
@@ -39,6 +47,14 @@ class StoreBridge(
                 conn.setRequestProperty("User-Agent", "Reminder-Android/3.0.1")
                 if (!token.isNullOrBlank()) {
                     conn.setRequestProperty("Authorization", "Bearer $token")
+                }
+                val code = storeCode?.trim() ?: ""
+                if (code.isNotEmpty()) {
+                    conn.setRequestProperty("X-Store-Code", code)
+                }
+                val name = encodedStoreName?.trim() ?: ""
+                if (name.isNotEmpty()) {
+                    conn.setRequestProperty("X-Store-Name", name)
                 }
                 if (body != null) {
                     conn.doOutput = true
