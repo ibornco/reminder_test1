@@ -680,6 +680,14 @@ body.light .mini-tag.info{background:#e3eefa;color:#2a5f8f;border-color:#b5cfe6}
  position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
  padding:22px;background:radial-gradient(ellipse at 80% 0%,#294735 0,transparent 42%),#080d0c;
 }
+/* دروازه توکن: تا ثبت توکن، هیچ داده‌ای نمایش داده نمی‌شود */
+.token-gate{
+ position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;
+ padding:22px;background:radial-gradient(ellipse at 80% 0%,#294735 0,transparent 42%),#080d0c;
+}
+.token-gate.show{display:flex}
+.token-gate .setup-card{text-align:center}
+.token-gate .setup-card .btn{width:100%}
 .store-setup.show{display:flex}
 .setup-card{
  width:100%;max-width:400px;border:1px solid #3f5647;border-radius:24px;padding:24px;
@@ -704,6 +712,8 @@ body.light .setup-card p{color:#4d6655}
 body.light .setup-note{color:#5b7363}
 body.light .setup-logo{background:linear-gradient(145deg,#e7f4e8,#c6dfc9);border-color:#a9cfaf}
 body.light .setup-logo .ico-svg{color:#1f6a37}
+body.light .token-gate{background:radial-gradient(ellipse at 80% 0%,#d8ecda 0,transparent 42%),#eef6ef}
+body.light .token-gate .setup-card{background:linear-gradient(160deg,#ffffff,#e9f3ea);border-color:#c8dbcc}
 </style>
 </head>
 <body>
@@ -773,6 +783,17 @@ body.light .setup-logo .ico-svg{color:#1f6a37}
 
 <!-- وضعیت اتصال سرور (گوشه) -->
 <div class="net-status" id="netStatus"><div class="dot off"></div><span id="netText">آفلاین</span></div>
+
+<!-- دروازه توکن: تا ثبت توکن شخصی، برنامه در انتظار می‌ماند -->
+<div class="token-gate" id="tokenGate">
+ <div class="setup-card">
+  <div class="setup-logo"><svg class="ico-svg"><use href="#i-shield-check"/></svg></div>
+  <h2>نیازمند توکن دسترسی</h2>
+  <p>برای دیدن و ثبت اطلاعات فروشگاه، توکن شخصی خودت را وارد کن. توکن را از مدیر فروشگاه بگیر.</p>
+  <button class="btn" onclick="storeServerForm()">ثبت توکن</button>
+  <div class="setup-note">بدون توکن، برنامه در انتظار می‌ماند و هیچ داده‌ای از فروشگاه نمایش داده یا ثبت نمیشود.</div>
+ </div>
+</div>
 
 <main class="content">
 
@@ -1225,7 +1246,9 @@ function loadTransfers(){const sel=document.getElementById('trProduct');if(sel)s
 function setTransferKind(kind){const k=kind==='out'?'out':'in';const input=document.getElementById('trKind');if(input)input.value=k;document.getElementById('trTabIn')?.classList.toggle('active',k==='in');document.getElementById('trTabOut')?.classList.toggle('active',k==='out');const btn=document.getElementById('trSubmitBtn');if(btn)btn.textContent=k==='in'?'ثبت ترانسفر ورود':'ثبت ترانسفر خروج'}
 function saveTransfer(){const productId=document.getElementById('trProduct').value;const product=db.products.find(p=>p.id===productId);const qty=Number(document.getElementById('trQty').value);const kind=document.getElementById('trKind').value;const branchNo=document.getElementById('trBranch').value.trim();const date=(document.getElementById('trDate').value||'').trim()||todayJalaliString();const note=document.getElementById('trNote').value.trim();if(!product){alert('جنس را از لیست محصولات انتخاب کنید.');return}if(!Number.isInteger(qty)||qty<1){alert('تعداد معتبر وارد کنید.');return}if(!branchNo){alert('شماره شعبه را وارد کنید.');return}const tr={id:uid(),productId,productName:product.name,kind,qty,branchNo,date,note};db.transfers=db.transfers||[];db.transfers.push(tr);log('ترانسفر '+ (kind==='in'?'ورود':'خروج'),product.name+' · '+qty+' · شعبه '+branchNo);document.getElementById('trDate').value='';document.getElementById('trQty').value='';document.getElementById('trBranch').value='';document.getElementById('trNote').value='';saveDB()}
 function deleteTransfer(id){if(!confirm('حذف این ترانسفر؟'))return;db.transfers=db.transfers||[];db.transfers=db.transfers.filter(t=>t.id!==id);saveDB();loadTransfers()}
-function renderAll(){renderProducts();renderLots();renderLedger();renderPrices();renderCalendar();renderStoreAlert();loadTransfers();renderHistory();renderPersonal();renderHome();renderProfile();renderNotifyState();const light=db.settings.theme==='light';document.body.classList.toggle('light',light);const t=document.getElementById('themeValue');if(t)t.textContent=light?'روشن ‹':'تاریک ‹'}
+function renderAll(){applyTokenGate();renderProducts();renderLots();renderLedger();renderPrices();renderCalendar();renderStoreAlert();loadTransfers();renderHistory();renderPersonal();renderHome();renderProfile();renderNotifyState();const light=db.settings.theme==='light';document.body.classList.toggle('light',light);const t=document.getElementById('themeValue');if(t)t.textContent=light?'روشن ‹':'تاریک ‹'}
+/* دروازه توکن: تا وقتی توکنی ثبت نشده، فروشگاه قفل است */
+function applyTokenGate(){const g=document.getElementById('tokenGate');if(!g)return;g.classList.toggle('show',!storeToken())}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-action]');if(a){const act=a.dataset.action;if(['reminders','tasks','goals','personal-calendar'].includes(act))openPersonal(act);else profileAction(act);return}const setting=e.target.closest('[data-setting]');if(setting)settingAction(setting.dataset.setting)});
 /* چیپ‌های برند/نوع در فرم محصول و چیپ‌های فیلتر */
 document.addEventListener('click',e=>{
@@ -1877,7 +1900,8 @@ function storeSaveServer() {
   db.settings.storeToken = (f.token || '').trim();
   saveDB();
   closeModal();
-  storeToast(db.settings.storeToken ? 'آدرس و توکن ذخیره شد.' : 'آدرس سرور ذخیره شد.');
+  applyTokenGate();
+  storeToast(db.settings.storeToken ? 'توکن ذخیره شد؛ در حال اتصال…' : 'بدون توکن، فروشگاه قفل می‌ماند.');
   storeBootstrap({ silent: true });
 }
 
