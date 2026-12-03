@@ -1944,32 +1944,18 @@ async function openMasterOverview() {
     const data = await storeHttp('GET', '/stores/overview', null, null, storeToken());
     const stores = data.stores || [];
     const rows = stores.map(s => {
-      const next = s.next_expiry ? esc(isoToJalali(s.next_expiry)) : '—';
-      const act = s.last_activity ? esc(String(s.last_activity).slice(0, 16).replace('T', ' ')) : '—';
-      return '<div class="data-card"><div class="main"><b>' + esc(s.name || s.code) + '</b><small>کد ' + esc(s.code) + ' · سری: ' + fa(s.batch_count) + ' · موجودی: ' + fa(s.total_qty) + ' · نزدیک‌ترین انقضا: ' + next + ' · مغایرت در انتظار: ' + fa(s.pending_prices) + ' · ترانسفر: ' + fa(s.transfer_count) + ' · آخرین فعالیت: ' + act + '</small></div><button class="icon-btn" onclick="masterEnterStore(\'' + esc(s.code) + '\')">ورود</button></div>';
+      const admins = (s.admins || []).map(a => {
+        const used = a.last_used_at ? esc(String(a.last_used_at).slice(0, 16).replace('T', ' ')) : 'بدون استفاده';
+        return '<small>ادمین: ' + esc(a.label) + ' · آخرین استفاده: ' + used + '</small>';
+      }).join('') || '<small>ادمین فعالی ندارد</small>';
+      return '<div class="data-card lot-card"><div class="main"><b>' + esc(s.name || s.code) + '</b><small>کد ' + esc(s.code) + ' · ' + (s.admin_count ? fa(s.admin_count) + ' ادمین فعال' : 'بدون ادمین فعال') + '</small>' + admins + '</div></div>';
     }).join('');
     openModal('نمای فروشگاه‌ها (' + fa(stores.length) + ')',
       (rows || empty('هنوز فروشگاهی ثبت نشده است.')) +
-      '<p class="setting-note">این نما فقط با توکن مدیر باز میشود. «ورود» برنامه را به همان فروشگاه میبرد؛ داده‌های فروشگاه قبلیِ این دستگاه جای خود می‌مانند و با ورود دوباره برمی‌گردند.</p>');
+      '<p class="setting-note">این فهرست فقط با توکن مدیر دیده میشود و فقط گزارش است؛ از همین‌جا به هیچ فروشگاهی وارد نمیشوی.</p>');
   } catch (e) {
     openModal('نمای فروشگاه‌ها', '<p class="desc">' + esc(storeErrorText(e)) + '</p><div class="btn-row"><button class="btn" onclick="closeModal()">باشه</button></div>');
   }
-}
-async function masterEnterStore(code) {
-  if (!confirm('ورود به فروشگاه «' + code + '»؟ اطلاعات فروشگاه فعلیِ این دستگاه از صفحه پاک میشود و با ورود دوباره برمی‌گردد.')) return;
-  closeModal();
-  db.settings.storeCode = normalizeStoreCode(code);
-  db.settings.storeName = '';
-  db.lots = []; db.ledger = []; db.prices = []; db.transfers = [];
-  storeProfile = { display_name: 'مدیریت فروشگاه', username: db.settings.storeCode };
-  storeNet = { state: 'offline', error: '', lastSync: 0 };
-  saveDB();
-  applyStoreUI();
-  updateNetStatusUI();
-  try {
-    await storeBootstrap();
-  } catch (e) { storeToast(storeErrorText(e), true); }
-  renderAll();
 }
 
 /* ---------- مدیریت توکن‌ها (فقط با توکن مدیر) ---------- */
