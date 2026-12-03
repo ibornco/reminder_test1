@@ -1889,11 +1889,29 @@ function storeServerForm() {
   openModal('سرور و توکن',
     field('آدرس API', 'server', db.settings.storeApiBase || STORE_API_BASE, 'text') +
     field('توکن دسترسی', 'token', storeToken(), 'password') +
-    '<p class="panel-hint">آدرس باید با https:// شروع شود. هر نفر توکن شخصی خودش را اینجا وارد می‌کند؛ توکن در هر درخواست به‌صورت <b>Authorization: Bearer</b> ارسال می‌شود. اگر سرور هنوز توکنی صادر نکرده، این فیلد را خالی بگذارید.</p>' +
-    '<div class="btn-row"><button class="btn" onclick="storeSaveServer()">ذخیره</button><button class="btn secondary" onclick="openTokenAdmin()">مدیریت توکن‌ها</button></div>'
+    '<div id="tokenVerifyOut"></div>' +
+    '<p class="panel-hint">آدرس باید با https:// شروع شود. هر نفر توکن شخصی خودش را اینجا وارد می‌کند؛ توکن در هر درخواست به‌صورت <b>Authorization: Bearer</b> ارسال می‌شود. با «بررسی توکن» می‌بینی این توکن برای کدام فروشگاه صادر شده.</p>' +
+    '<div class="btn-row"><button class="btn" onclick="storeSaveServer()">ذخیره</button><button class="btn secondary" onclick="storeVerifyToken()">بررسی توکن</button><button class="btn secondary" onclick="openTokenAdmin()">مدیریت توکن‌ها</button></div>'
   );
 }
-function storeSaveServer() {
+async function storeVerifyToken() {
+  const out = document.getElementById('tokenVerifyOut');
+  const input = document.querySelector('#modalBackdrop input[name="token"]');
+  const raw = ((input && input.value) || '').trim();
+  if (!raw) { if (out) out.innerHTML = '<p class="setting-note">اول توکن را وارد کن.</p>'; return; }
+  if (out) out.innerHTML = '<p class="setting-note">در حال بررسی توکن…</p>';
+  try {
+    const info = await storeHttp('GET', '/whoami', null, null, raw);
+    let msg;
+    if (info.kind === 'master') msg = 'این توکن، <b>توکن مدیر</b> است و به همه فروشگاهها دسترسی دارد.';
+    else if (info.kind === 'personal' && info.store) msg = 'این توکن برای فروشگاه <b>' + esc(info.store.name || info.store.code) + '</b> (' + esc(info.store.code) + ') صادر شده' + (info.label ? ' — ' + esc(info.label) : '') + '.';
+    else msg = 'توکن معتبر است.';
+    if (out) out.innerHTML = '<p class="setting-note">' + msg + '</p>';
+  } catch (e) {
+    if (out) out.innerHTML = '<p class="setting-note">' + esc(storeErrorText(e)) + '</p>';
+  }
+}
+async function storeSaveServer() {
   const f = formData();
   let server = (f.server || '').trim().replace(/\/+$/, '');
   if (server && !/^https?:\/\//i.test(server)) server = 'https://' + server;
@@ -1903,8 +1921,16 @@ function storeSaveServer() {
   saveDB();
   closeModal();
   applyTokenGate();
-  storeToast(db.settings.storeToken ? 'توکن ذخیره شد؛ در حال اتصال…' : 'بدون توکن، فروشگاه قفل می‌ماند.');
-  storeBootstrap({ silent: true });
+  let msg = db.settings.storeToken ? 'توکن ذخیره شد؛ در حال اتصال…' : 'بدون توکن، فروشگاه قفل می‌ماند.';
+  if (db.settings.storeToken) {
+    try {
+      const info = await storeHttp('GET', '/whoami', null, null, db.settings.storeToken);
+      if (info.kind === 'master') msg = 'توکن مدیر ذخیره شد؛ به همه فروشگاهها دسترسی داری.';
+      else if (info.kind === 'personal' && info.store) msg = 'توکن ذخیره شد؛ این توکن برای فروشگاه «' + (info.store.name || info.store.code) + '» است.';
+    } catch (e) {}
+  }
+  storeToast(msg);
+  if (db.settings.storeToken) storeBootstrap({ silent: true });
 }
 
 /* ---------- مدیریت توکن‌ها (فقط با توکن مدیر) ---------- */
