@@ -300,6 +300,8 @@ button:focus-visible,[onclick]:focus-visible{outline:2px solid var(--mint);outli
 .data-list{display:grid;gap:9px;margin-top:12px}
 .data-card{padding:13px;border-radius:16px;background:linear-gradient(145deg,#222f2b,#151e1d);border:1px solid #35453d;display:flex;align-items:center;gap:10px;justify-content:space-between}
 .data-card .main{min-width:0;flex:1}.data-card b{font-size:12px}.data-card small{display:block;color:var(--muted);font-size:10px;margin-top:5px;line-height:1.7}
+.data-card.lot-card{flex-wrap:wrap}
+.data-card.lot-card .main{flex:1 1 150px}
 .lot-actions{display:flex;gap:6px;width:100%;margin-top:9px;flex-wrap:wrap}
 .lot-actions .icon-btn{flex:1;min-width:70px;justify-content:center;text-align:center}
 .actions{display:flex;gap:5px;flex-shrink:0}.icon-btn{border:1px solid #43564a;background:#1b2922;color:#d9ebd9;border-radius:9px;padding:7px 9px;font-size:11px}.icon-btn.danger{color:#ffaaaa;border-color:#704444}
@@ -1147,7 +1149,7 @@ function renderCalendarDay(){
 function lotActionsHtml(l,d){
   const label=d===null?'—':d<0?'منقضی شده':d===0?'امروز منقضی می‌شود':fa(d)+' روز مانده';
   const cls=d===null?'info':d<0?'danger':d<=3?'warn':'ok';
-  return '<div class="data-card" data-lot-row="'+esc(l.id)+'"><div class="main"><b>'+esc(l.productName)+'</b><small>انقضا: '+esc(faDateLabel(l.date))+' · تعداد: '+fa(l.qty)+'</small></div><span class="tag tag-'+cls+'">'+label+'</span><div class="lot-actions"><button type="button" class="icon-btn" onclick="lotFinish(\''+esc(l.id)+'\')">اتمام</button><button type="button" class="icon-btn" onclick="lotCollect(\''+esc(l.id)+'\')">جمع‌آوری</button><button type="button" class="icon-btn" onclick="lotChangeQty(\''+esc(l.id)+'\')">تغییر تعداد</button></div></div>';
+  return '<div class="data-card lot-card" data-lot-row="'+esc(l.id)+'"><div class="main"><b>'+esc(l.productName)+'</b><small>انقضا: '+esc(faDateLabel(l.date))+' · تعداد: '+fa(l.qty)+'</small></div><span class="tag tag-'+cls+'">'+label+'</span><div class="lot-actions"><button type="button" class="icon-btn" onclick="lotFinish(\''+esc(l.id)+'\')">اتمام</button><button type="button" class="icon-btn" onclick="lotCollect(\''+esc(l.id)+'\')">جمع‌آوری</button><button type="button" class="icon-btn" onclick="lotChangeQty(\''+esc(l.id)+'\')">تغییر تعداد</button></div></div>';
 }
 function openUrgentPanel(){
   const list=urgentLots();
