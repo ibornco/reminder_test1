@@ -1882,7 +1882,7 @@ function storeAccountPanel() {
     '</div>' +
     '<p class="panel-hint">محصولات بین همه فروشگاه‌ها مشترک است؛ سری‌های انقضا، فیره و اضافه، مغایرت قیمت و ترانسفر مال هر فروشگاه جدا هستند. اطلاعات شخصی (یادآورها، کارهای شخصی و اهداف) روی همین دستگاه می‌ماند و رکوردهایی که آفلاین ثبت شده‌اند بعد از وصل شدن سرور باقی می‌مانند.</p>' +
     '<div class="btn-row"><button class="btn" onclick="storeBootstrap()">همگام‌سازی الان</button></div>' +
-    '<div class="btn-row">' + (storeToken() ? '' : '<button class="btn secondary" onclick="storeChangePrompt()">تغییر فروشگاه</button>') + '<button class="btn secondary" onclick="storeServerForm()">سرور و توکن</button></div>'
+    '<div class="btn-row">' + (db.settings.isMaster ? '<button class="btn" onclick="openMasterOverview()">نمای فروشگاه‌ها</button>' : '') + (storeToken() ? '' : '<button class="btn secondary" onclick="storeChangePrompt()">تغییر فروشگاه</button>') + '<button class="btn secondary" onclick="storeServerForm()">سرور و توکن</button></div>'
   );
 }
 function storeServerForm() {
@@ -1906,6 +1906,8 @@ async function storeVerifyToken() {
     if (info.kind === 'master') msg = 'این توکن، <b>توکن مدیر</b> است و به همه فروشگاهها دسترسی دارد.';
     else if (info.kind === 'personal' && info.store) msg = 'این توکن برای فروشگاه <b>' + esc(info.store.name || info.store.code) + '</b> (' + esc(info.store.code) + ') صادر شده' + (info.label ? ' — ' + esc(info.label) : '') + '.';
     else msg = 'توکن معتبر است.';
+    db.settings.isMaster = info.kind === 'master';
+    saveDB();
     if (out) out.innerHTML = '<p class="setting-note">' + msg + '</p>';
   } catch (e) {
     if (out) out.innerHTML = '<p class="setting-note">' + esc(storeErrorText(e)) + '</p>';
@@ -1922,15 +1924,52 @@ async function storeSaveServer() {
   closeModal();
   applyTokenGate();
   let msg = db.settings.storeToken ? 'توکن ذخیره شد؛ در حال اتصال…' : 'بدون توکن، فروشگاه قفل می‌ماند.';
+  db.settings.isMaster = false;
   if (db.settings.storeToken) {
     try {
       const info = await storeHttp('GET', '/whoami', null, null, db.settings.storeToken);
-      if (info.kind === 'master') msg = 'توکن مدیر ذخیره شد؛ به همه فروشگاهها دسترسی داری.';
+      if (info.kind === 'master') { msg = 'توکن مدیر ذخیره شد؛ به همه فروشگاهها دسترسی داری.'; db.settings.isMaster = true; }
       else if (info.kind === 'personal' && info.store) msg = 'توکن ذخیره شد؛ این توکن برای فروشگاه «' + (info.store.name || info.store.code) + '» است.';
     } catch (e) {}
   }
+  saveDB();
   storeToast(msg);
   if (db.settings.storeToken) storeBootstrap({ silent: true });
+}
+
+/* ---------- نمای فروشگاه‌ها (فقط توکن مدیر) ---------- */
+async function openMasterOverview() {
+  openModal('نمای فروشگاه‌ها', '<p class="desc">در حال گرفتن فهرست فروشگاه‌ها…</p>');
+  try {
+    const data = await storeHttp('GET', '/stores/overview', null, null, storeToken());
+    const stores = data.stores || [];
+    const rows = stores.map(s => {
+      const next = s.next_expiry ? esc(isoToJalali(s.next_expiry)) : '—';
+      const act = s.last_activity ? esc(String(s.last_activity).slice(0, 16).replace('T', ' ')) : '—';
+      return '<div class="data-card"><div class="main"><b>' + esc(s.name || s.code) + '</b><small>کد ' + esc(s.code) + ' · سری: ' + fa(s.batch_count) + ' · موجودی: ' + fa(s.total_qty) + ' · نزدیک‌ترین انقضا: ' + next + ' · مغایرت در انتظار: ' + fa(s.pending_prices) + ' · ترانسفر: ' + fa(s.transfer_count) + ' · آخرین فعالیت: ' + act + '</small></div><button class="icon-btn" onclick="masterEnterStore(\'' + esc(s.code) + '\')">ورود</button></div>';
+    }).join('');
+    openModal('نمای فروشگاه‌ها (' + fa(stores.length) + ')',
+      (rows || empty('هنوز فروشگاهی ثبت نشده است.')) +
+      '<p class="setting-note">این نما فقط با توکن مدیر باز میشود. «ورود» برنامه را به همان فروشگاه میبرد؛ داده‌های فروشگاه قبلیِ این دستگاه جای خود می‌مانند و با ورود دوباره برمی‌گردند.</p>');
+  } catch (e) {
+    openModal('نمای فروشگاه‌ها', '<p class="desc">' + esc(storeErrorText(e)) + '</p><div class="btn-row"><button class="btn" onclick="closeModal()">باشه</button></div>');
+  }
+}
+async function masterEnterStore(code) {
+  if (!confirm('ورود به فروشگاه «' + code + '»؟ اطلاعات فروشگاه فعلیِ این دستگاه از صفحه پاک میشود و با ورود دوباره برمی‌گردد.')) return;
+  closeModal();
+  db.settings.storeCode = normalizeStoreCode(code);
+  db.settings.storeName = '';
+  db.lots = []; db.ledger = []; db.prices = []; db.transfers = [];
+  storeProfile = { display_name: 'مدیریت فروشگاه', username: db.settings.storeCode };
+  storeNet = { state: 'offline', error: '', lastSync: 0 };
+  saveDB();
+  applyStoreUI();
+  updateNetStatusUI();
+  try {
+    await storeBootstrap();
+  } catch (e) { storeToast(storeErrorText(e), true); }
+  renderAll();
 }
 
 /* ---------- مدیریت توکن‌ها (فقط با توکن مدیر) ---------- */
