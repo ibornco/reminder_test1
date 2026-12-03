@@ -1307,6 +1307,7 @@ function storeErrorText(e) {
   const msg = (e && e.message) || 'نامشخص';
   const map = {
     not_found: 'مورد موردنظر روی سرور پیدا نشد.',
+    unauthorized: 'توکن دسترسی اشتباه است یا تنظیم نشده. آن را در «وضعیت فروشگاه» بررسی کنید.',
     timeout: 'پاسخی از سرور نرسید. اتصال یا فیلترشکن را بررسی کنید.',
     network_error: 'اتصال به سرور برقرار نشد. فیلترشکن را روشن کنید.',
     https_required: 'آدرس سرور باید با https:// شروع شود.',
@@ -1512,7 +1513,8 @@ async function storeMigrateLocal() {
   try {
     for (const p of db.products) {
       const r = await storeApi('POST', '/products', {
-        name: p.name, barcode: p.code || '', category: p.note || ''
+        name: p.name, barcode: p.code || '', category: p.note || '',
+        brand: p.brand || '', product_type: p.product_type || ''
       });
       idMap[p.id] = r.id;
     }
@@ -1705,10 +1707,10 @@ saveProduct = async function (id) {
   try {
     if (p.serverId) {
       await storeApi('PATCH', '/products/' + p.serverId,
-        { name: p.name, barcode: p.code || '', category: p.note || '' });
+        { name: p.name, barcode: p.code || '', category: p.note || '', brand: p.brand || '', product_type: p.product_type || '' });
     } else {
       const created = await storeApi('POST', '/products',
-        { name: p.name, barcode: p.code || '', category: p.note || '' });
+        { name: p.name, barcode: p.code || '', category: p.note || '', brand: p.brand || '', product_type: p.product_type || '' });
       storeAdoptProduct(p, created && created.id);
       saveDB();
     }
@@ -1735,7 +1737,7 @@ saveLot = async function () {
     let pid = product.serverId;
     if (!pid) {
       const r = await storeApi('POST', '/products',
-        { name: product.name, barcode: product.code || '', category: product.note || '' });
+        { name: product.name, barcode: product.code || '', category: product.note || '', brand: product.brand || '', product_type: product.product_type || '' });
       pid = r.id;
       storeAdoptProduct(product, pid);
       saveDB();
