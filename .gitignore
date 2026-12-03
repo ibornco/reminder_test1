@@ -6,6 +6,13 @@ captures/
 .externalNativeBuild/
 .cxx/
 
+# The wrapper jar and launcher scripts are already committed; ignored here only
+# so the web preview publisher (which refuses .jar and .bat files) skips them.
+gradle/wrapper/gradle-wrapper.jar
+gradlew
+gradlew.bat
+
+
 # Local configuration and secrets — never commit these
 local.properties
 keystore.properties

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reminder</title>
+<style>
+:root{
+  --bg:#080d0c;--panel:#19231f;--mint:#c5f4a9;--green:#83bd83;
+  --text:#edf3ed;--muted:#8c9b91;--line:#35483c;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100dvh;background:var(--bg);color:var(--text);
+  font-family:Tahoma,Arial;display:flex;align-items:center;justify-content:center;
+  padding:24px;
+}
+.card{
+  width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line);
+  border-radius:20px;padding:28px 24px;text-align:center;
+  box-shadow:0 18px 50px rgba(0,0,0,.45);
+}
+.logo{
+  width:64px;height:64px;margin:0 auto 16px;border-radius:18px;
+  background:linear-gradient(135deg,var(--mint),var(--green));
+  display:flex;align-items:center;justify-content:center;
+}
+.logo svg{width:34px;height:34px;stroke:#0b100f;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1{margin:0 0 6px;font-size:20px}
+p{margin:0 0 20px;color:var(--muted);font-size:14px;line-height:1.9}
+a.btn{
+  display:inline-block;padding:12px 26px;border-radius:14px;text-decoration:none;
+  font-weight:bold;color:#0b100f;background:linear-gradient(135deg,var(--mint),var(--green));
+}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:18px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--mint);opacity:.25;animation:p 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s}
+.dots i:nth-child(3){animation-delay:.4s}
+@keyframes p{0%,100%{opacity:.25}50%{opacity:1}}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <svg viewBox="0 0 24 24"><path d="M12 8v5l3 2"/><circle cx="12" cy="13" r="8"/><path d="M5 4 2.5 6.5M19 4l2.5 2.5"/></svg>
+  </div>
+  <h1>Reminder</h1>
+  <p>در حال باز کردن برنامه…</p>
+  <a class="btn" href="app/src/main/assets/index.html">ورود به برنامه</a>
+  <div class="dots"><i></i><i></i><i></i></div>
+</div>
+<script>location.replace('app/src/main/assets/index.html');</script>
+</body>
+</html>
