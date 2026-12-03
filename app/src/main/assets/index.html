@@ -1426,6 +1426,7 @@ function storeErrorText(e) {
     not_found: 'مورد موردنظر روی سرور پیدا نشد.',
     unauthorized: 'توکن دسترسی اشتباه است یا تنظیم نشده. آن را در «وضعیت فروشگاه» بررسی کنید.',
     store_not_found: 'فروشگاهِ این توکن روی سرور پیدا نشد. کد فروشگاه یا توکن را بررسی کنید.',
+    store_required: 'صدور توکن بدون انتخاب فروشگاه ممکن نیست.',
     timeout: 'پاسخی از سرور نرسید. اتصال یا فیلترشکن را بررسی کنید.',
     network_error: 'اتصال به سرور برقرار نشد. فیلترشکن را روشن کنید.',
     https_required: 'آدرس سرور باید با https:// شروع شود.',
@@ -1881,7 +1882,7 @@ function storeAccountPanel() {
     '</div>' +
     '<p class="panel-hint">محصولات بین همه فروشگاه‌ها مشترک است؛ سری‌های انقضا، فیره و اضافه، مغایرت قیمت و ترانسفر مال هر فروشگاه جدا هستند. اطلاعات شخصی (یادآورها، کارهای شخصی و اهداف) روی همین دستگاه می‌ماند و رکوردهایی که آفلاین ثبت شده‌اند بعد از وصل شدن سرور باقی می‌مانند.</p>' +
     '<div class="btn-row"><button class="btn" onclick="storeBootstrap()">همگام‌سازی الان</button></div>' +
-    '<div class="btn-row"><button class="btn secondary" onclick="storeChangePrompt()">تغییر فروشگاه</button><button class="btn secondary" onclick="storeServerForm()">سرور و توکن</button></div>'
+    '<div class="btn-row">' + (storeToken() ? '' : '<button class="btn secondary" onclick="storeChangePrompt()">تغییر فروشگاه</button>') + '<button class="btn secondary" onclick="storeServerForm()">سرور و توکن</button></div>'
   );
 }
 function storeServerForm() {
@@ -1940,20 +1941,28 @@ async function renderTokenList() {
         (t.active ? '<button class="icon-btn danger" onclick="storeRevokeToken(' + t.id + ')">لغو</button>' : '') + '</div>';
     }).join('');
   } catch (e) { rows = empty('فهرست خوانده نشد: ' + esc(storeErrorText(e))); }
+  let stores = [];
+  try { const sd = await storeAdminApi('GET', '/stores'); stores = sd.stores || []; } catch (e) {}
+  const storeOptions = '<option value="">— فروشگاهِ این توکن را انتخاب کن —</option>' +
+    stores.map(s => '<option value="' + esc(s.code) + '">' + esc(s.name || s.code) + ' (' + esc(s.code) + ')</option>').join('');
   wrap.innerHTML =
     '<div class="section-title">توکن‌های صادرشده</div>' + (rows || empty('هنوز توکنی صادر نشده است.')) +
     '<div class="field"><label>نام دارنده‌ی توکن</label><input id="newTokLabel" placeholder="مثلاً شعبه مرکزی — علی"></div>' +
-    '<div class="field"><label>کد فروشگاه (اختیاری؛ توکن فقط برای همان فروشگاه باز می‌شود)</label><input id="newTokStore" dir="ltr" placeholder="مثلاً shop-tehran" autocomplete="off" spellcheck="false"></div>' +
+    '<div class="field"><label>فروشگاهِ این توکن (الزامی؛ دارنده فقط همین فروشگاه را می‌بیند)</label><select id="newTokStore">' + storeOptions + '</select></div>' +
+    '<div class="field"><label>یا کد یک فروشگاه تازه</label><input id="newTokStoreNew" dir="ltr" placeholder="مثلاً shop2600" autocomplete="off" spellcheck="false"></div>' +
     '<div class="btn-row"><button class="btn" onclick="storeIssueToken()">صدور توکن جدید</button></div>';
 }
 async function storeIssueToken() {
   const label = (document.getElementById('newTokLabel')?.value || '').trim();
-  const store = (document.getElementById('newTokStore')?.value || '').trim();
+  const chosen = (document.getElementById('newTokStore')?.value || '').trim();
+  const fresh = normalizeStoreCode(document.getElementById('newTokStoreNew')?.value || '');
+  const store = fresh || chosen;
+  if (!store) { alert('فروشگاهِ این توکن را انتخاب کن.'); return; }
   const out = document.getElementById('newTokResult'); if (!out) return;
   try {
     const r = await storeAdminApi('POST', '/tokens', { label: label, store_code: store });
     await renderTokenList();
-    out.innerHTML = '<p class="setting-note">توکن جدید فقط همین یک‌بار نشان داده می‌شود؛ همین حالا به دارنده‌اش بده تا در «سرور و توکن» وارد کند:</p>' +
+    out.innerHTML = '<p class="setting-note">توکن جدید فقط همین یک‌بار نشان داده می‌شود؛ همان را به دارنده‌اش بده تا در «سرور و توکن» وارد کند. این توکن فقط برای فروشگاه <b dir="ltr">' + esc(store) + '</b> باز می‌شود:</p>' +
       '<div class="data-card" dir="ltr"><b style="word-break:break-all">' + esc(r.token) + '</b></div>';
   } catch (e) {
     out.innerHTML = '<p class="setting-note">' + esc(storeErrorText(e)) + '</p>';
@@ -2222,20 +2231,12 @@ settingAction = function (s) {
 /* ---------- شروع ---------- */
 (function storeInit() {
   applyStoreUI();
-  if (!db.settings.storeCode) {
-    const hasStoreData = db.products.length || db.lots.length || db.ledger.length ||
-      db.prices.length || (db.transfers || []).length;
-    if (hasStoreData) {
-      // Upgrade path: the old single-store build keeps using the default workspace.
-      db.settings.storeCode = DEFAULT_STORE_CODE;
-      saveDB();
-      storeStart();
-    } else {
-      storeShowSetup();
-    }
-    return;
-  }
-  storeStart();
+  /* با توکن شخصی، فروشگاه را خود سرور از روی توکن تشخیص می‌دهد؛ حتی اگر کد
+     فروشگاه قبلی چیز دیگری باشد، همگام‌سازی روی فروشگاهِ توکن می‌افتد. */
+  if (storeToken()) { storeStart(); return; }
+  /* بدون توکن نه اتصالی می‌زنیم و نه فرم کد فروشگاه باز می‌کنیم؛ دروازه‌ی
+     توکن روی صفحه است و بعد از ثبت توکن، سرور فروشگاه را تعیین می‌کند. */
+  applyTokenGate();
 })();
 renderAll();
 syncNotifications();
