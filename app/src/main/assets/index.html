@@ -1401,6 +1401,7 @@ function storeErrorText(e) {
   const map = {
     not_found: 'مورد موردنظر روی سرور پیدا نشد.',
     unauthorized: 'توکن دسترسی اشتباه است یا تنظیم نشده. آن را در «وضعیت فروشگاه» بررسی کنید.',
+    store_not_found: 'فروشگاهِ این توکن روی سرور پیدا نشد. کد فروشگاه یا توکن را بررسی کنید.',
     timeout: 'پاسخی از سرور نرسید. اتصال یا فیلترشکن را بررسی کنید.',
     network_error: 'اتصال به سرور برقرار نشد. فیلترشکن را روشن کنید.',
     https_required: 'آدرس سرور باید با https:// شروع شود.',
@@ -1421,8 +1422,9 @@ function storeToast(msg, isError) {
   clearTimeout(storeToastTimer);
   storeToastTimer = setTimeout(() => el.classList.remove('show'), 3800);
 }
-function storeHttp(method, path, body, idem) {
+function storeHttp(method, path, body, idem, tokenOverride) {
   const url = storeUrl(path);
+  const activeToken = (tokenOverride != null ? tokenOverride : storeToken());
   if (window.AndroidStore && AndroidStore.request) {
     return new Promise((resolve, reject) => {
       const id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -1432,7 +1434,7 @@ function storeHttp(method, path, body, idem) {
       }, 32000);
       storePending[id] = { resolve, reject, timer };
       try {
-        AndroidStore.request(id, method, url, body ? JSON.stringify(body) : null, storeToken(), storeCodeValue(), storeNameValue() ? encodeURIComponent(storeNameValue()) : '');
+        AndroidStore.request(id, method, url, body ? JSON.stringify(body) : null, activeToken, storeCodeValue(), storeNameValue() ? encodeURIComponent(storeNameValue()) : '');
       } catch (e) {
         clearTimeout(timer);
         delete storePending[id];
@@ -1443,8 +1445,7 @@ function storeHttp(method, path, body, idem) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 26000);
   const headers = { Accept: 'application/json' };
-  const token = storeToken();
-  if (token) headers.Authorization = 'Bearer ' + token;
+  if (activeToken) headers.Authorization = 'Bearer ' + activeToken;
   headers['X-Store-Code'] = storeCodeValue();
   if (storeNameValue()) headers['X-Store-Name'] = encodeURIComponent(storeNameValue());
   if (body) headers['Content-Type'] = 'application/json';
@@ -1863,8 +1864,8 @@ function storeServerForm() {
   openModal('سرور و توکن',
     field('آدرس API', 'server', db.settings.storeApiBase || STORE_API_BASE, 'text') +
     field('توکن دسترسی', 'token', storeToken(), 'password') +
-    '<p class="panel-hint">آدرس باید با https:// شروع شود. توکن در هر درخواست به‌صورت <b>Authorization: Bearer</b> ارسال می‌شود و اعتبارسنجی آن باید در سرور انجام شود؛ اگر سرور توکن نمی‌خواهد این فیلد را خالی بگذارید.</p>' +
-    '<div class="btn-row"><button class="btn" onclick="storeSaveServer()">ذخیره</button></div>'
+    '<p class="panel-hint">آدرس باید با https:// شروع شود. هر نفر توکن شخصی خودش را اینجا وارد می‌کند؛ توکن در هر درخواست به‌صورت <b>Authorization: Bearer</b> ارسال می‌شود. اگر سرور هنوز توکنی صادر نکرده، این فیلد را خالی بگذارید.</p>' +
+    '<div class="btn-row"><button class="btn" onclick="storeSaveServer()">ذخیره</button><button class="btn secondary" onclick="openTokenAdmin()">مدیریت توکن‌ها</button></div>'
   );
 }
 function storeSaveServer() {
@@ -1878,6 +1879,69 @@ function storeSaveServer() {
   closeModal();
   storeToast(db.settings.storeToken ? 'آدرس و توکن ذخیره شد.' : 'آدرس سرور ذخیره شد.');
   storeBootstrap({ silent: true });
+}
+
+/* ---------- مدیریت توکن‌ها (فقط با توکن مدیر) ---------- */
+function storeAdminApi(method, path, body) {
+  const idem = method === 'GET' ? null :
+    ('tk-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9));
+  return storeHttp(method, path, body, idem, String(db.settings.masterToken || '').trim());
+}
+async function openTokenAdmin() {
+  openModal('مدیریت توکن‌ها',
+    field('توکن مدیر', 'master', db.settings.masterToken || '', 'password') +
+    '<p class="panel-hint">توکن مدیر در فایل WSGI سرور در متغیر <b dir="ltr">REMINDER_API_TOKENS</b> تنظیم می‌شود. با آن می‌توانی برای هر نفر یک توکن شخصی صادر کنی و هر وقت خواستی لغوش کنی؛ صادق کردن اولین توکن، API را برای همه‌ی بدون‌توکن‌ها می‌بندد.</p>' +
+    '<div class="btn-row"><button class="btn" onclick="storeSaveMaster()">ذخیره و نمایش فهرست</button></div>' +
+    '<div id="tokenListWrap"></div>' +
+    '<div id="newTokResult"></div>'
+  );
+  if (String(db.settings.masterToken || '').trim()) await renderTokenList();
+}
+async function storeSaveMaster() {
+  db.settings.masterToken = (formData().master || '').trim();
+  saveDB();
+  closeModal();
+  await openTokenAdmin();
+  await renderTokenList();
+}
+async function renderTokenList() {
+  const wrap = document.getElementById('tokenListWrap'); if (!wrap) return;
+  let rows = '';
+  try {
+    const data = await storeAdminApi('GET', '/tokens');
+    rows = (data.tokens || []).map(t => {
+      const used = t.last_used_at ? ' · آخرین استفاده: ' + esc(String(t.last_used_at).slice(0, 16).replace('T', ' ')) : '';
+      return '<div class="data-card"><div class="main"><b>' + esc(t.label || 'بدون نام') + '</b><small>' + esc(t.store_code || 'همه فروشگاه‌ها') + ' · ' + (t.active ? 'فعال' : 'لغو شده') + used + '</small></div>' +
+        (t.active ? '<button class="icon-btn danger" onclick="storeRevokeToken(' + t.id + ')">لغو</button>' : '') + '</div>';
+    }).join('');
+  } catch (e) { rows = empty('فهرست خوانده نشد: ' + esc(storeErrorText(e))); }
+  wrap.innerHTML =
+    '<div class="section-title">توکن‌های صادرشده</div>' + (rows || empty('هنوز توکنی صادر نشده است.')) +
+    '<div class="field"><label>نام دارنده‌ی توکن</label><input id="newTokLabel" placeholder="مثلاً شعبه مرکزی — علی"></div>' +
+    '<div class="field"><label>کد فروشگاه (اختیاری؛ توکن فقط برای همان فروشگاه باز می‌شود)</label><input id="newTokStore" dir="ltr" placeholder="مثلاً shop-tehran" autocomplete="off" spellcheck="false"></div>' +
+    '<div class="btn-row"><button class="btn" onclick="storeIssueToken()">صدور توکن جدید</button></div>';
+}
+async function storeIssueToken() {
+  const label = (document.getElementById('newTokLabel')?.value || '').trim();
+  const store = (document.getElementById('newTokStore')?.value || '').trim();
+  const out = document.getElementById('newTokResult'); if (!out) return;
+  try {
+    const r = await storeAdminApi('POST', '/tokens', { label: label, store_code: store });
+    await renderTokenList();
+    out.innerHTML = '<p class="setting-note">توکن جدید فقط همین یک‌بار نشان داده می‌شود؛ همین حالا به دارنده‌اش بده تا در «سرور و توکن» وارد کند:</p>' +
+      '<div class="data-card" dir="ltr"><b style="word-break:break-all">' + esc(r.token) + '</b></div>';
+  } catch (e) {
+    out.innerHTML = '<p class="setting-note">' + esc(storeErrorText(e)) + '</p>';
+  }
+}
+async function storeRevokeToken(id) {
+  try {
+    await storeAdminApi('DELETE', '/tokens/' + id);
+    const out = document.getElementById('newTokResult');
+    if (out) out.innerHTML = '';
+    await renderTokenList();
+    storeToast('توکن لغو شد؛ دارنده‌ی آن دیگر به سرور دسترسی ندارد.');
+  } catch (e) { storeToast(storeErrorText(e), true); }
 }
 
 /* ---------- اتصال عملیات موجود به سرور ---------- */
