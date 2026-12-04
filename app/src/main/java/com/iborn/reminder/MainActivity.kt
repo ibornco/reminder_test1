@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -23,7 +24,11 @@ class MainActivity : Activity() {
 
     private companion object {
         const val REQUEST_NOTIFICATIONS = 4101
+        const val REQUEST_CAMERA = 4102
     }
+
+    /** Camera permission request coming from the page (barcode scanning). */
+    private var pendingPermissionRequest: PermissionRequest? = null
 
     @Suppress("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,7 +81,23 @@ class MainActivity : Activity() {
                     request: WebResourceRequest
                 ): Boolean = handleNavigation(request.url)
             }
-            webChromeClient = WebChromeClient()
+            webChromeClient = object : WebChromeClient() {
+                override fun onPermissionRequest(request: PermissionRequest) {
+                    runOnUiThread {
+                        if (!request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) {
+                            request.deny()
+                            return@runOnUiThread
+                        }
+                        pendingPermissionRequest = request
+                        if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                            request.grant(request.resources)
+                            pendingPermissionRequest = null
+                        } else {
+                            requestPermissions(arrayOf(Manifest.permission.CAMERA), REQUEST_CAMERA)
+                        }
+                    }
+                }
+            }
             loadUrl("file:///android_asset/index.html")
         }
         setContentView(webView)
@@ -96,6 +117,15 @@ class MainActivity : Activity() {
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_CAMERA) {
+            val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+            val request = pendingPermissionRequest
+            pendingPermissionRequest = null
+            if (request != null) {
+                if (granted) request.grant(request.resources) else request.deny()
+            }
+            return
+        }
         if (requestCode != REQUEST_NOTIFICATIONS) return
         val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
         if (::webView.isInitialized) {
