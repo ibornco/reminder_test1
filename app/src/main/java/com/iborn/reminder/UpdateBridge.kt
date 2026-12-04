@@ -38,6 +38,8 @@ class UpdateBridge(
     companion object {
         private const val REPO_API =
             "https://api.github.com/repos/ibornco/reminder3.0/releases/latest"
+        private const val SERVER_UPDATE_URL =
+            "https://iborn.pythonanywhere.com/api/v1/app-update"
         private const val PREFS_NAME = "reminder_updater"
         private const val KEY_DOWNLOAD_ID = "download_id"
         private const val KEY_PENDING_INSTALL = "pending_install"
@@ -84,6 +86,9 @@ class UpdateBridge(
             latestApkUrl = null
             latestVersion = null
             installerLaunched = false
+            // The manager may publish updates on the PythonAnywhere server;
+            // GitHub Releases stays as the fallback source.
+            if (checkServerUpdate()) return@execute
             var connection: HttpURLConnection? = null
             try {
                 connection = (URL(REPO_API).openConnection() as HttpURLConnection).apply {
@@ -187,6 +192,52 @@ class UpdateBridge(
             } finally {
                 connection?.disconnect()
             }
+        }
+    }
+
+    /**
+     * Checks the manager-published update on the PythonAnywhere server.
+     * Returns true when the decision came from the server (update available or
+     * already up to date); false when the server has nothing published or was
+     * unreachable, so the caller falls back to GitHub Releases.
+     */
+    private fun checkServerUpdate(): Boolean {
+        var connection: HttpURLConnection? = null
+        return try {
+            connection = (URL(SERVER_UPDATE_URL).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 8000
+                readTimeout = 8000
+                useCaches = false
+                setRequestProperty("Accept", "application/json")
+                setRequestProperty("User-Agent", "Reminder-Android-Updater")
+            }
+            if (connection.responseCode !in 200..299) return false
+            val body = connection.inputStream.bufferedReader().use { it.readText() }
+            val info = JSONObject(body)
+            val versionName = info.optString("version_name")
+            val url = info.optString("url")
+            if (versionName.isNullOrBlank() || url.isNullOrBlank()) return false
+            latestApkUrl = url
+            latestVersion = versionName
+            val digest = info.optString("sha256").lowercase()
+            expectedSha256 = digest.ifBlank { null }
+            prefs.edit().putString(KEY_EXPECTED_SHA256, expectedSha256).apply()
+            val current = currentVersionName().trim()
+            if (compareVersions(versionName, current) > 0) {
+                emitStatus(
+                    "available",
+                    "نسخه $versionName روی سرور منتشر شده است. نسخه نصب‌شده: $current"
+                )
+                true
+            } else {
+                emitStatus("latest", "برنامه به‌روز است. نسخه فعلی: $current")
+                true
+            }
+        } catch (_: Exception) {
+            false
+        } finally {
+            connection?.disconnect()
         }
     }
 
