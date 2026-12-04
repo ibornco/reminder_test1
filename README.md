@@ -43,8 +43,14 @@
 نمی‌شود. برای به‌روزرسانی خودکار درون برنامه، باید همان کلیدی که APKهای قبلی با آن امضا
 شده‌اند استفاده شود.
 
-### محلی
-
+### محلی (ویندوز)
+اسکریپتهای `build-debug-apk.bat` / `build-debug-apk.ps1` روی کامپیوتر ویندوزی APK میسازند:
+```powershell
+.\build-debug-apk.ps1                                  # دیباگ
+.\build-debug-apk.ps1 -VersionCode 16 -VersionName 3.0.2
+.\build-debug-apk.ps1 -Release                          # امضاشده (keystore.properties لازم دارد)
+```
+خروجی در `D:\app` ذخیره میشود. اگر فایل اختیاری `local-mirror.gradle` کنار پروژه باشد، بهعنوان mirror گریدل استفاده میشود. APK دیباگ روی نسخه نصبشده ریلز بهروزرسانی نمیشود (امضا متفاوت است).
 ```bash
 cp keystore.properties.example keystore.properties   # سپس مقادیر را پر کنید
 ./gradlew assembleRelease        # یا: ./gradlew assembleDebug
