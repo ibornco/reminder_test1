@@ -12,6 +12,10 @@ gradle/wrapper/gradle-wrapper.jar
 gradlew
 gradlew.bat
 
+# Local Windows build scripts: committed for the repo, skipped by the publisher.
+build-debug-apk.bat
+build-debug-apk.ps1
+
 
 # Local configuration and secrets — never commit these
 local.properties
