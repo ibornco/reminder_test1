@@ -3650,7 +3650,12 @@ syncNotifications();
     ['Comfortable','راحت'],
     ['Expiry for the next 14 days','انقضای ۱۴ روز آینده'],
     ['Busiest day','شلوغ‌ترین روز'],
-    ['Display density updated.','تراکم نمایش تغییر کرد.']
+    ['Display density updated.','تراکم نمایش تغییر کرد.'],
+    ['Show key','نمایش کلید'],
+    ['Copy key','کپی کلید'],
+    ['Access key','کلید دسترسی'],
+    ['Give this key to the user; it opens only their own store.','این کلید را به کاربر بده؛ فقط فروشگاه خودش را باز می‌کند.'],
+    ['Key not stored for this token. Revoke and issue a new one.','برای این توکن کلید ذخیره نشده؛ لغوش کن و توکن جدید بده.']
   ];
   const reversePairs=Object.entries(translations).map(([faStr,enStr])=>[enStr,faStr]).concat(extras).sort((a,b)=>b[0].length-a[0].length);
   const isFa=()=>((typeof db!=='undefined'&&db.settings&&db.settings.language)==='fa');
@@ -3937,6 +3942,29 @@ syncNotifications();
   window.renderTokenList=async function(){
     if(baseRenderTokenList)await baseRenderTokenList();
     const wrap=document.getElementById('tokenListWrap');if(!wrap)return;
+    const t=(en,f)=>document.documentElement.lang==='fa'?f:en;
+    wrap.querySelectorAll('.data-card').forEach(card=>{
+      if(card.querySelector('[data-show-key]'))return;
+      const del=card.querySelector('button.icon-btn.danger');
+      const m=del&&/storeRevokeToken\((\d+)\)/.exec(del.getAttribute('onclick')||'');
+      if(!m)return;
+      const show=document.createElement('button');
+      show.type='button';show.className='icon-btn';show.dataset.showKey='1';
+      show.textContent=t('Show key','نمایش کلید');
+      show.onclick=async()=>{
+        try{
+          const r=await storeAdminApi('GET','/tokens/'+m[1]+'/reveal');
+          if(!r||!r.token)throw new Error('not_stored');
+          openModal(t('Access key','کلید دسترسی'),
+            '<p class="setting-note">'+t('Give this key to the user; it opens only their own store.','این کلید را به کاربر بده؛ فقط فروشگاه خودش را باز می‌کند.')+'</p>'+
+            '<div class="data-card" dir="ltr"><b style="word-break:break-all;font-size:13px" id="newTokRaw">'+esc(r.token)+'</b></div>'+
+            '<div class="btn-row"><button class="btn" onclick="copyNewToken()">'+t('Copy key','کپی کلید')+'</button></div>');
+        }catch(e){
+          storeToast(t('Key not stored for this token. Revoke and issue a new one.','برای این توکن کلید ذخیره نشده؛ لغوش کن و توکن جدید بده.'),true);
+        }
+      };
+      card.insertBefore(show,del);
+    });
     let html='<div class="section-title">Access requests</div>';
     try{
       const d=await storeAdminApi('GET','/access-requests');
