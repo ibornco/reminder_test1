@@ -6,6 +6,8 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.webkit.JavascriptInterface
+import android.widget.Toast
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.Executors
 
@@ -32,13 +34,48 @@ class NotificationBridge(private val activity: Activity) {
             )
             .put("exactAlarms", NotificationHelper.canScheduleExactAlarms(activity))
             .put("scheduled", NotificationScheduler.savedCount(activity))
+            .put("nextAt", NotificationScheduler.nextTriggerAt(activity))
             .put("sdk", Build.VERSION.SDK_INT)
         return status.toString()
+    }
+
+    /** Shows overdue items immediately from JS; a safety net for alarms that
+     *  never fired (Doze, OEM battery killers, revoked exact alarms). */
+    @JavascriptInterface
+    fun showNow(json: String) {
+        worker.execute {
+            runCatching {
+                val app = activity.applicationContext
+                if (!NotificationHelper.canPostNotifications(app)) return@runCatching
+                val arr = JSONArray(json)
+                val limit = minOf(arr.length(), 5)
+                for (i in 0 until limit) {
+                    val item = arr.optJSONObject(i) ?: continue
+                    val id = item.optString("id")
+                    if (id.isBlank()) continue
+                    NotificationHelper.show(
+                        app,
+                        id,
+                        item.optString("channel", NotificationHelper.CHANNEL_REMINDERS),
+                        item.optString("title"),
+                        item.optString("body")
+                    )
+                }
+            }
+        }
     }
 
     @JavascriptInterface
     fun showTestNotification() {
         activity.runOnUiThread {
+            if (!NotificationHelper.canPostNotifications(activity)) {
+                Toast.makeText(
+                    activity,
+                    "اجازه اعلان داده نشده است؛ از پنل اعلان‌ها فعالش کن.",
+                    Toast.LENGTH_LONG
+                ).show()
+                return@runOnUiThread
+            }
             NotificationHelper.show(
                 activity,
                 "test-notification",
@@ -46,6 +83,7 @@ class NotificationBridge(private val activity: Activity) {
                 "اعلان آزمایشی",
                 "اگر این پیام را می‌بینید، اعلان‌های Reminder درست کار می‌کنند."
             )
+            Toast.makeText(activity, "اعلان آزمایشی ارسال شد.", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -96,6 +134,12 @@ class NotificationBridge(private val activity: Activity) {
                 // Nothing else to open on this device.
             }
         }
+    }
+
+    /** Re-registers the saved alarms when the app comes back to the foreground;
+     *  Android can drop alarms in Doze and this keeps the queue alive. */
+    fun resyncOnResume() {
+        worker.execute { runCatching { NotificationScheduler.rescheduleSaved(activity) } }
     }
 
     fun dispose() {

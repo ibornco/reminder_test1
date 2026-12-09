@@ -2615,13 +2615,13 @@ function notificationPanel(){
   const bridge=window.AndroidNotify;
   if(!(bridge&&bridge.getStatus)){openModal('اعلان‌ها','<p class="desc">اعلان‌های یادآور فقط داخل نسخه اندروید فعال می‌شوند؛ در پیش‌نمایش مرورگر زمان‌بندی وجود ندارد.</p>');return}
   let st={};try{st=JSON.parse(bridge.getStatus())||{}}catch(e){}
-  const granted=st.notifications==='granted',exact=st.exactAlarms!==false;
+  const granted=st.notifications==='granted',exact=st.exactAlarms!==false;const nextAt=st.nextAt||0;
   const items=buildNotificationItems();
   const upcoming=items.filter(x=>x.at).sort((a,b)=>a.at-b.at).slice(0,3);
   const cards=[];
   cards.push('<div class="data-card"><div class="main"><b>اجازه نمایش اعلان</b><small>'+(granted?'فعال است':'غیرفعال — اعلان‌ها نمایش داده نمی‌شوند')+'</small></div>'+(granted?'':'<button class="icon-btn" onclick="AndroidNotify.requestPermission()">فعال‌سازی</button>')+'</div>');
   cards.push('<div class="data-card"><div class="main"><b>اعلان دقیق (سرساعت)</b><small>'+(exact?'فعال است':'محدود شده توسط اندروید؛ ممکن است با تأخیر برسد')+'</small></div>'+(exact?'':'<button class="icon-btn" onclick="AndroidNotify.openExactAlarmSettings()">اجازه</button>')+'</div>');
-  cards.push('<div class="data-card"><div class="main"><b>زمان‌بندی فعال</b><small>'+(items.length?fa(items.length)+' مورد در صف اعلان':'موردی برای اعلان ثبت نشده است')+'</small></div></div>');
+  cards.push('<div class="data-card"><div class="main"><b>زمان‌بندی فعال</b><small>'+(items.length?fa(items.length)+' مورد در صف اعلان':'موردی برای اعلان ثبت نشده است')+(nextAt?'<br>بعدی: '+esc(faDateTime(nextAt)):'')+'</small></div></div>');
   upcoming.forEach(x=>cards.push('<div class="data-card"><div class="main"><b>'+esc(x.title)+'</b><small>'+esc(x.body||'')+'<br>'+esc(faDateTime(x.at))+'</small></div></div>'));
   const daily=items.find(x=>x.repeatDaily);
   if(daily)cards.push('<div class="data-card"><div class="main"><b>یادآوری روزانه</b><small>هر روز ساعت ۱۰:۰۰ · '+esc(daily.body)+'</small></div></div>');
@@ -4210,12 +4210,34 @@ syncNotifications();
     (async()=>{
       try{
         if(!('BarcodeDetector' in window))throw new Error('no-detector');
-        const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}});
+        const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});
         if(!scanSession||!scanSession.active)return;
         scanSession.stream=stream;
         const video=overlay.querySelector('#scanVideo');
         video.srcObject=stream;await video.play();
-        const detector=new window.BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code']});
+        let track=null;
+        try{track=stream.getVideoTracks()[0]||null}catch(e){}
+        if(track&&track.applyConstraints){
+          try{await track.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
+          const caps=track.getCapabilities?track.getCapabilities():{};
+          const ctrl=document.createElement('div');
+          ctrl.style.cssText='display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center';
+          const mk=(label,fn)=>{const b=document.createElement('button');b.type='button';b.className='icon-btn';b.textContent=label;b.onclick=fn;ctrl.appendChild(b)};
+          if(caps.zoom){
+            const min=caps.zoom.min||1,max=caps.zoom.max||1;
+            let zoom=min;
+            const step=Math.max(0.3,(max-min)/6);
+            mk(tfa('زوم −','Zoom −'),()=>{zoom=Math.max(min,zoom-step);track.applyConstraints({advanced:[{zoom:zoom}]})});
+            mk(tfa('زوم +','Zoom +'),()=>{zoom=Math.min(max,zoom+step);track.applyConstraints({advanced:[{zoom:zoom}]})});
+          }
+          if(caps.torch){
+            let torch=false;
+            mk(tfa('فلاش','Flash'),()=>{torch=!torch;track.applyConstraints({advanced:[{torch:torch}]})});
+          }
+          if(ctrl.children.length)msg.parentNode.insertBefore(ctrl,msg);
+        }
+        // All supported formats: Code 128 / ITF logistics labels, EAN/UPC, QR…
+        const detector=new window.BarcodeDetector();
         const tick=async()=>{
           if(!scanSession||!scanSession.active)return;
           try{
@@ -4225,7 +4247,7 @@ syncNotifications();
               closeBarcodeScanner();onCode(code);return;
             }
           }catch(e){}
-          setTimeout(tick,180);
+          setTimeout(tick,150);
         };
         tick();
       }catch(e){
@@ -4328,6 +4350,50 @@ syncNotifications();
       }
     }catch(e){}
   };
+})();
+</script>
+<script>
+/* Keep the alarm queue alive: re-register the schedule whenever the app
+   returns to the foreground, so alarms dropped by Doze are restored. */
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)return;
+  try{if(typeof syncNotifications==='function')syncNotifications()}catch(e){}
+  try{if(typeof notifyOverdue==='function')notifyOverdue()}catch(e){}
+});
+</script>
+<script>
+/* Safety net: reminders and tasks whose time already passed are shown as soon
+   as the app is opened, in case their alarm never fired (Doze, OEM killers). */
+(function(){
+  const isFa=()=>document.documentElement.lang==='fa';
+  function notifyOverdue(){
+    if(!(window.AndroidNotify&&AndroidNotify.showNow))return;
+    const now=Date.now();
+    let shown={};
+    try{shown=JSON.parse(localStorage.getItem('reminder_overdue_shown')||'{}')}catch(e){shown={}}
+    const due=[];
+    const scan=(arr,label)=>{
+      arr.forEach(x=>{
+        if(x.done)return;
+        const g=parseAppDate(x.date)||parseAppDate(x.extra);if(!g)return;
+        const tm=parseAppTime(x.extra)||parseAppTime(x.time)||{h:9,mi:0};
+        const at=atOrToday(g,tm);
+        if(at<=now&&at>now-86400000&&!shown[x.id]){
+          shown[x.id]=1;
+          due.push({id:'overdue:'+x.id,channel:'reminders',title:label+esc(x.title),body:faDateTime(at)});
+        }
+      });
+    };
+    scan(db.reminders,isFa()?'یادآور عقب‌افتاده: ':'Overdue reminder: ');
+    scan(db.tasks,isFa()?'کار عقب‌افتاده: ':'Overdue task: ');
+    if(due.length){
+      try{AndroidNotify.showNow(JSON.stringify(due))}catch(e){}
+    }
+    try{localStorage.setItem('reminder_overdue_shown',JSON.stringify(shown))}catch(e){}
+  }
+  window.notifyOverdue=notifyOverdue;
+  setTimeout(()=>{try{notifyOverdue()}catch(e){}},1200);
+  setInterval(()=>{try{notifyOverdue()}catch(e){}},300000);
 })();
 </script>
 </body>

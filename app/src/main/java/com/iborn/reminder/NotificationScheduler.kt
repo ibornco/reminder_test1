@@ -76,6 +76,27 @@ object NotificationScheduler {
         0
     }
 
+    /** Earliest future trigger time across the saved queue; 0 when empty.
+     *  Used by the diagnostics panel to prove alarms are actually registered. */
+    fun nextTriggerAt(context: Context): Long = try {
+        val saved = prefs(context.applicationContext).getString(KEY_SCHEDULES, null)
+        val items = if (saved == null) JSONArray() else JSONArray(saved)
+        val now = System.currentTimeMillis()
+        var next = 0L
+        for (index in 0 until items.length()) {
+            val item = items.optJSONObject(index) ?: continue
+            val trigger = if (item.optBoolean("repeatDaily", false)) {
+                nextDailyOccurrence(item.optInt("hour", 10), item.optInt("minute", 0))
+            } else {
+                item.optLong("at", 0L)
+            }
+            if (trigger > now && (next == 0L || trigger < next)) next = trigger
+        }
+        next
+    } catch (_: Exception) {
+        0L
+    }
+
     private fun schedule(context: Context, item: JSONObject): Boolean {
         val id = item.optString("id")
         if (id.isBlank()) return false

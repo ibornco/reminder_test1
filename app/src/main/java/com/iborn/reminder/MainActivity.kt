@@ -159,6 +159,7 @@ class MainActivity : Activity() {
         super.onResume()
         if (::webView.isInitialized) webView.onResume()
         if (::updater.isInitialized) updater.onResume()
+        if (::notifier.isInitialized) notifier.resyncOnResume()
     }
 
     override fun onPause() {
